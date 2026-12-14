@@ -1,0 +1,3833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Hamster & Sweet Jar 🐹🍓</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(145deg, #ffe4e6 0%, #fef3c7 50%, #e0e7ff 100%);
+      color: #3f2e2c;
+      min-height: 100vh;
+      transition: background 0.35s ease;
+    }
+    body.theme-berry {
+      background: linear-gradient(145deg, #ffe4e6 0%, #fce7f3 50%, #fef3c7 100%);
+    }
+    body.theme-honey {
+      background: linear-gradient(145deg, #fef3c7 0%, #ffedd5 50%, #fef9c3 100%);
+    }
+    body.theme-lavender {
+      background: linear-gradient(145deg, #ede9fe 0%, #e0e7ff 50%, #fae8ff 100%);
+    }
+    .font-cute {
+      font-family: 'Fredoka', sans-serif;
+    }
+    .bubble-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border: 3px solid #ffffff;
+      box-shadow: 0 14px 32px -12px rgba(244, 63, 94, 0.18);
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-2deg) scale(1); }
+      50% { transform: rotate(2deg) scale(1.04); }
+    }
+    .ham-wiggle {
+      animation: wiggle 2.8s ease-in-out infinite;
+    }
+    @keyframes cheekGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 113, 133, 0); }
+      50% { box-shadow: 0 0 24px 6px rgba(251, 113, 133, 0.35); }
+    }
+    .ham-blush {
+      animation: cheekGlow 1.1s ease-in-out 2;
+    }
+    .squish:active {
+      transform: scale(0.94);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.5) rotate(-8deg); opacity: 0; }
+      75% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-1deg); opacity: 1; }
+    }
+    .stamp-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes unlockReveal {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .unlock-pop {
+      animation: unlockReveal 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    @keyframes floatUpFade {
+      0% {
+        transform: translate(-50%, 0) scale(0.7);
+        opacity: 0;
+      }
+      20% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--drift-x, 0px)), -72px) scale(1.2);
+        opacity: 0;
+      }
+    }
+    .floating-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 45;
+      font-size: 1.35rem;
+      animation: floatUpFade 1.05s ease-out forwards;
+    }
+    .breath-bubble {
+      transition: transform 0.9s ease-in-out, background-color 0.6s ease;
+    }
+    .treat-pop {
+      animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="theme-berry antialiased selection:bg-pink-300 selection:text-stone-900">
+
+  <!-- Confetti Overlay Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="max-w-2xl mx-auto px-4 py-8 sm:py-12">
+
+    <!-- Top Theme & Audio Controls Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button data-theme="berry" onclick="setThemePalette('berry')" class="theme-btn squish px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border-2 border-pink-300 text-stone-700 text-xs font-bold shadow-sm transition">
+          🍓 Pastel Berry
+        </button>
+        <button data-theme="honey" onclick="setThemePalette('honey')" class="theme-btn squish px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border-2 border-amber-200 text-stone-700 text-xs font-bold shadow-sm transition">
+          🍯 Sunny Honey
+        </button>
+        <button data-theme="lavender" onclick="setThemePalette('lavender')" class="theme-btn squish px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border-2 border-purple-200 text-stone-700 text-xs font-bold shadow-sm transition">
+          🪻 Lavender Cloud
+        </button>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="mood-toggle-btn" onclick="toggleMusicMood()" class="squish inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white border-2 border-indigo-200 text-stone-700 text-xs font-bold shadow-sm transition">
+          <span id="mood-icon">🌙</span>
+          <span id="mood-label">Cozy Lullaby</span>
+        </button>
+        <button id="bgm-toggle-btn" onclick="toggleBackgroundMusic()" class="squish inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white border-2 border-amber-200 text-stone-700 text-xs font-bold shadow-sm transition">
+          <span id="bgm-icon">🎵</span>
+          <span id="bgm-label">Music Off</span>
+        </button>
+        <button id="sound-toggle-btn" onclick="toggleSoundMute()" class="squish inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 hover:bg-white border-2 border-pink-200 text-stone-700 text-xs font-bold shadow-sm transition">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label">Chimes On</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Cute Header -->
+    <header class="text-center mb-8">
+      <div id="header-pill" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-100 border-2 border-pink-200 text-pink-700 text-xs font-bold mb-3 transition">
+        <span id="header-pill-emoji">🍓</span>
+        <span>Special Delivery For <span id="bf-nickname">My Boy</span></span>
+        <span id="header-pill-emoji-right">🍓</span>
+      </div>
+      <h1 class="font-cute text-3xl sm:text-5xl font-bold text-stone-800 mb-2">
+        A Tiny Pocket Full of Sunshine ☀️🐹
+      </h1>
+      <p class="text-stone-600 text-sm sm:text-base max-w-md mx-auto">
+        A cute little distraction whenever you need a smile, a soft cheer-up, or a reminder that I adore you.
+      </p>
+      <div id="milestone-banner" class="mt-3 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100/90 border border-amber-300 text-amber-900 text-xs font-bold">
+        <span>🌱</span>
+        <span id="milestone-text">Day-One Pocket Pal: Tap around to collect cute stickers!</span>
+      </div>
+    </header>
+
+    <!-- 1. Squishy Hamster Buddy -->
+    <section class="bubble-card rounded-[2rem] p-6 sm:p-8 text-center mb-7">
+      <div class="flex flex-wrap items-center justify-center gap-1.5 mb-4">
+        <span class="text-[11px] font-bold text-stone-500 mr-1">Hamster Hat:</span>
+        <button data-hat="none" onclick="setHamsterHat('none')" class="hat-btn squish px-2.5 py-1 rounded-full text-xs font-bold bg-stone-100 text-stone-700 border border-stone-200 transition">
+          Plain
+        </button>
+        <button data-hat="hat" onclick="setHamsterHat('hat')" class="hat-btn squish px-2.5 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+          🎩 Top Hat
+        </button>
+        <button data-hat="berry" onclick="setHamsterHat('berry')" class="hat-btn squish px-2.5 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+          🍓 Berry
+        </button>
+        <button data-hat="blossom" onclick="setHamsterHat('blossom')" class="hat-btn squish px-2.5 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+          🌸 Blossom
+        </button>
+      </div>
+
+      <button id="hamster-btn" onclick="squishHamster()" class="ham-wiggle squish cursor-pointer rounded-[2rem] bg-amber-100 hover:bg-amber-200/80 border-2 border-amber-300 px-9 py-5 mb-4 transition relative">
+        <div id="hamster-hat" class="text-2xl leading-none h-7 flex items-center justify-center"></div>
+        <div id="hamster-emoji" class="text-6xl sm:text-7xl leading-none">🐹💕</div>
+      </button>
+
+      <p id="hamster-quote" class="font-cute text-lg sm:text-xl text-stone-800 font-medium min-h-[36px] flex items-center justify-center">
+        "Squeak! Tap me whenever you want a tiny cheer-up!"
+      </p>
+
+      <div class="mt-4 flex flex-wrap justify-center gap-2 text-xs font-bold">
+        <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700">
+          🤗 Hugs Given: <span id="hug-count">0</span>
+        </span>
+        <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+          🍪 Treats Sent: <span id="treat-count">0</span>
+        </span>
+      </div>
+
+      <div class="mt-4 flex flex-wrap justify-center gap-2.5">
+        <button onclick="sendHug()" class="squish px-4 py-2 rounded-2xl bg-rose-400 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          Send a Big Hug 🤗
+        </button>
+        <button onclick="sendTreat()" class="squish px-4 py-2 rounded-2xl bg-amber-400 hover:bg-amber-500 text-stone-900 text-xs sm:text-sm font-bold shadow-sm transition">
+          Toss a Cookie 🍪
+        </button>
+        <button onclick="stampPocketBadge()" class="squish px-4 py-2 rounded-2xl bg-violet-400 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          Press Cute Stamp ✨
+        </button>
+      </div>
+
+      <!-- Hamster Toy & Snack Drawer -->
+      <div class="mt-4 pt-4 border-t border-amber-100/90">
+        <div class="text-[11px] font-bold text-stone-500 mb-2">Play & Snack Drawer</div>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button onclick="playWithDrawerItem('seed')" class="squish px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-bold text-stone-700 transition">
+            🌻 Sunflower Seed
+          </button>
+          <button onclick="playWithDrawerItem('lettuce')" class="squish px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-xs font-bold text-stone-700 transition">
+            🥬 Mini Lettuce
+          </button>
+          <button onclick="playWithDrawerItem('yarn')" class="squish px-3 py-1.5 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-xs font-bold text-stone-700 transition">
+            🧶 Yarn Ball
+          </button>
+          <button onclick="playWithDrawerItem('bell')" class="squish px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-xs font-bold text-stone-700 transition">
+            🔔 Tiny Bell
+          </button>
+        </div>
+      </div>
+
+      <!-- Pocket Stamp Display -->
+      <div class="mt-5 min-h-[42px] flex items-center justify-center">
+        <div id="pocket-stamp" class="hidden inline-flex items-center gap-2 px-4 py-1.5 rounded-xl border-2 border-dashed border-rose-400 bg-rose-50/90 text-rose-700 font-cute font-semibold text-xs sm:text-sm tracking-wide">
+          <span id="stamp-icon">💖</span>
+          <span id="stamp-text">APPROVED BY CEAN</span>
+        </div>
+      </div>
+
+      <!-- Sticker Tray -->
+      <div class="mt-6 pt-5 border-t border-pink-100">
+        <div class="flex items-center justify-between text-xs font-bold text-stone-500 mb-2.5">
+          <span>Sticker Tray (<span id="sticker-count" class="text-pink-600">0</span> / <span id="sticker-total">6</span>)</span>
+          <button onclick="resetSavedProgress()" class="text-[11px] text-stone-400 hover:text-rose-500 underline transition">
+            Reset Progress
+          </button>
+        </div>
+        <div id="sticker-tray" class="flex flex-wrap justify-center gap-2 mb-5"></div>
+
+        <!-- Secret Love Note Vault -->
+        <div id="secret-note-box" class="rounded-2xl p-4 sm:p-5 bg-stone-100/90 border-2 border-dashed border-stone-300 text-center transition">
+          <div id="secret-locked-view">
+            <div class="text-2xl mb-1">🔐</div>
+            <p class="font-cute font-semibold text-sm sm:text-base text-stone-700">
+              Secret Love Note Locked
+            </p>
+            <p id="secret-progress-text" class="text-xs text-stone-500 mt-0.5">
+              Collect all stickers in the tray to unlock a hidden note.
+            </p>
+          </div>
+
+          <div id="secret-unlocked-view" class="hidden">
+            <span id="secret-badge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full bg-rose-200/80 text-rose-800 mb-2">
+              All Stickers Collected!
+            </span>
+            <h3 id="secret-title" class="font-cute font-bold text-lg sm:text-xl text-rose-700 mb-1.5">
+              For My Favorite Boy 💖
+            </h3>
+            <p id="secret-message" class="text-stone-800 font-semibold text-xs sm:text-sm leading-relaxed max-w-md mx-auto mb-3.5">
+              You unlocked the secret! No matter how busy school gets or how far apart we are, I’m always so proud of you and so lucky I get to call you mine. 🐹💌
+            </p>
+            <button id="copy-secret-btn" onclick="copySecretNote()" class="squish inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-xs transition">
+              <span id="copy-secret-icon">📋</span>
+              <span id="copy-secret-label">Copy Secret Note</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Cute Mini-Game Arcade (10 Games + Finish Surprises) -->
+    <section class="bubble-card rounded-[2rem] p-6 sm:p-8 text-center mb-7">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">
+          Mini-Game Arcade (10 Games) • Keys: ← → Space
+        </span>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-game="cookie" onclick="switchMiniGame('cookie')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-stone-800 text-white transition">
+            🍪 Cookie Rush
+          </button>
+          <button data-game="match" onclick="switchMiniGame('match')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            🃏 Treat Match
+          </button>
+          <button data-game="seed" onclick="switchMiniGame('seed')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            🌻 Seed Toss
+          </button>
+          <button data-game="catch" onclick="switchMiniGame('catch')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            💖 Heart Catch
+          </button>
+          <button data-game="cloud" onclick="switchMiniGame('cloud')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            ☁️ Cloud Hop
+          </button>
+          <button data-game="melody" onclick="switchMiniGame('melody')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            🎶 Melody Echo
+          </button>
+          <button data-game="berry" onclick="switchMiniGame('berry')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            🎯 Berry Pop
+          </button>
+          <button data-game="dash" onclick="switchMiniGame('dash')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            ⚡ Star Dash
+          </button>
+          <button data-game="bubble" onclick="switchMiniGame('bubble')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            🫧 Bubble Pop
+          </button>
+          <button data-game="clover" onclick="switchMiniGame('clover')" class="game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition">
+            🍀 Lucky Clover
+          </button>
+        </div>
+      </div>
+
+      <!-- Game 1: 15-Second Cookie Tap Rush -->
+      <div id="game-panel-cookie">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">15-Second Cookie Tap Rush 🍪⚡</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+              ⏱️ <span id="game-timer">15.0s</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">
+              🍪 <span id="game-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 <span id="game-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Tap the popping treats before the timer runs out—or press <span class="font-bold text-stone-700">Space</span> to start!</p>
+
+        <div id="cookie-game-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-sm mx-auto mb-4"></div>
+
+        <p id="game-status-msg" class="rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Start (or Spacebar) to begin your 15-second cookie rush! 🐹🍪
+        </p>
+
+        <button id="game-start-btn" onclick="startCookieRush()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 hover:opacity-95 text-white font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start 15s Rush!
+        </button>
+      </div>
+
+      <!-- Game 2: Treat Memory Match -->
+      <div id="game-panel-match" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Cozy Treat Memory Match 🃏🍓</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700">
+              🎯 Moves: <span id="match-moves">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+              ✨ Pairs: <span id="match-pairs">0</span>/6
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 Best: <span id="match-best">-</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Flip two cards at a time to match all 6 sweet pairs in as few moves as you can!</p>
+
+        <div id="match-board" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-w-md mx-auto mb-4"></div>
+
+        <p id="match-status-msg" class="rounded-2xl bg-pink-50/90 border border-pink-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Tap any card to flip and find matching sweet treats! 🃏💖
+        </p>
+
+        <button onclick="resetMatchGame()" class="squish px-6 py-2.5 rounded-2xl bg-pink-400 hover:bg-pink-500 text-white font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Shuffle New Deck 🔄
+        </button>
+      </div>
+
+      <!-- Game 3: Sunflower Seed Toss -->
+      <div id="game-panel-seed" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Sunflower Seed Toss 🌻🎯</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+              ⏱️ <span id="seed-timer">12.0s</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              🌻 <span id="seed-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 <span id="seed-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Use <span class="font-bold text-stone-700">← / →</span> to pick your toss lane and <span class="font-bold text-stone-700">Space</span> to toss when the marker hits the golden spot!</p>
+
+        <div class="max-w-sm mx-auto rounded-2xl bg-amber-50/90 border-2 border-amber-200 p-4 mb-4">
+          <div class="flex justify-between text-[11px] font-bold text-stone-500 mb-1.5">
+            <span>Left</span>
+            <span class="text-amber-700">⭐ Sweet Spot ⭐</span>
+            <span>Right</span>
+          </div>
+          <div class="relative h-8 rounded-full bg-white border-2 border-amber-300 overflow-hidden mb-3">
+            <div class="absolute inset-y-0 left-[34%] right-[34%] bg-amber-200/80 border-x-2 border-amber-400"></div>
+            <div id="seed-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-rose-500 border-2 border-white shadow-sm transition-[left] duration-75" style="left: 15%;"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button id="seed-btn-left" onclick="selectAndTossSeedLane('Left')" class="squish py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-stone-800 text-xs font-bold transition">
+              👈 Left Toss
+            </button>
+            <button id="seed-btn-center" onclick="selectAndTossSeedLane('Center')" class="squish py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-stone-900 text-xs font-bold transition">
+              🎯 Center Toss
+            </button>
+            <button id="seed-btn-right" onclick="selectAndTossSeedLane('Right')" class="squish py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-stone-800 text-xs font-bold transition">
+              Right Toss 👉
+            </button>
+          </div>
+        </div>
+
+        <p id="seed-status-msg" class="rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Space (or Start Toss), steer with ← / →, and press Space to toss! 🌻
+        </p>
+
+        <button id="seed-start-btn" onclick="startSeedToss()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-lime-500 hover:opacity-95 text-stone-900 font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start 12s Toss!
+        </button>
+      </div>
+
+      <!-- Game 4: Hamster Heart Catch -->
+      <div id="game-panel-catch" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Hamster Heart Catch 💖🧺</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+              ⏱️ <span id="catch-timer">15.0s</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700">
+              💖 <span id="catch-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 <span id="catch-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Press <span class="font-bold text-stone-700">← / →</span> to hop lanes and catch falling hearts & treats—dodge ☁️!</p>
+
+        <div class="max-w-sm mx-auto rounded-2xl bg-gradient-to-b from-sky-50 to-rose-50 border-2 border-pink-200 p-3 mb-3">
+          <div id="catch-lane-top" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl mb-2">
+            <div class="rounded-xl bg-white/60 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/60 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/60 h-full flex items-center justify-center"></div>
+          </div>
+          <div id="catch-lane-mid" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl mb-2">
+            <div class="rounded-xl bg-white/70 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/70 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/70 h-full flex items-center justify-center"></div>
+          </div>
+          <div id="catch-lane-hamster" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl">
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center">🐹</div>
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto mb-4">
+          <button onclick="moveCatchHamster(0)" class="squish py-2 rounded-xl bg-pink-100 hover:bg-pink-200 text-stone-800 text-xs font-bold transition">
+            ⬅️ Lane 1
+          </button>
+          <button onclick="moveCatchHamster(1)" class="squish py-2 rounded-xl bg-pink-100 hover:bg-pink-200 text-stone-800 text-xs font-bold transition">
+            ⬆️ Lane 2
+          </button>
+          <button onclick="moveCatchHamster(2)" class="squish py-2 rounded-xl bg-pink-100 hover:bg-pink-200 text-stone-800 text-xs font-bold transition">
+            Lane 3 ➡️
+          </button>
+        </div>
+
+        <p id="catch-status-msg" class="rounded-2xl bg-rose-50/90 border border-rose-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Space (or Start Catch) and use ← / → to scoop up falling hearts & treats! 💖
+        </p>
+
+        <button id="catch-start-btn" onclick="startHeartCatch()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-rose-400 to-pink-500 hover:opacity-95 text-white font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start 15s Catch!
+        </button>
+      </div>
+
+      <!-- Game 5: Fluffy Cloud Hop -->
+      <div id="game-panel-cloud" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Fluffy Cloud Hop ☁️🐹</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+              ⏱️ <span id="cloud-timer">15.0s</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
+              ☁️ <span id="cloud-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 <span id="cloud-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Hop across fluffy clouds (<span class="font-bold text-stone-700">← / →</span>) and steer clear of ⛈️ storm clouds!</p>
+
+        <div class="max-w-sm mx-auto rounded-2xl bg-gradient-to-b from-indigo-50 via-sky-50 to-white border-2 border-sky-200 p-3 mb-3">
+          <div id="cloud-row-2" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl mb-2">
+            <div class="rounded-xl bg-white/70 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/70 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/70 h-full flex items-center justify-center"></div>
+          </div>
+          <div id="cloud-row-1" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl mb-2">
+            <div class="rounded-xl bg-white/80 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/80 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/80 h-full flex items-center justify-center"></div>
+          </div>
+          <div id="cloud-row-0" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl">
+            <div class="rounded-xl bg-sky-100/90 border border-sky-300 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-sky-100/90 border border-sky-300 h-full flex items-center justify-center">🐹</div>
+            <div class="rounded-xl bg-sky-100/90 border border-sky-300 h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto mb-4">
+          <button onclick="moveCloudHamster(0)" class="squish py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-stone-800 text-xs font-bold transition">
+            ⬅️ Left Cloud
+          </button>
+          <button onclick="moveCloudHamster(1)" class="squish py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-stone-800 text-xs font-bold transition">
+            ⬆️ Mid Cloud
+          </button>
+          <button onclick="moveCloudHamster(2)" class="squish py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-stone-800 text-xs font-bold transition">
+            Right Cloud ➡️
+          </button>
+        </div>
+
+        <p id="cloud-status-msg" class="rounded-2xl bg-sky-50/90 border border-sky-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Space (or Start Hop) and use ← / → to land on ☁️ and ⭐!
+        </p>
+
+        <button id="cloud-start-btn" onclick="startCloudHop()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:opacity-95 text-white font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start 15s Hop!
+        </button>
+      </div>
+
+      <!-- Game 6: Sweet Melody Echo -->
+      <div id="game-panel-melody" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Sweet Melody Echo 🎶🍓</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">
+              🎵 Round: <span id="melody-round">1</span>/4
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700">
+              ✨ Streak: <span id="melody-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 Best: <span id="melody-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Watch the hamster’s glowing fruit notes, then tap the matching pads in order!</p>
+
+        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto mb-4">
+          <button id="melody-pad-0" onclick="handleMelodyPadTap(0)" class="squish h-20 rounded-2xl bg-rose-100 border-2 border-rose-300 flex flex-col items-center justify-center transition">
+            <span class="text-3xl">🍓</span>
+            <span class="text-[11px] font-bold text-rose-800 mt-0.5">Berry Do</span>
+          </button>
+          <button id="melody-pad-1" onclick="handleMelodyPadTap(1)" class="squish h-20 rounded-2xl bg-amber-100 border-2 border-amber-300 flex flex-col items-center justify-center transition">
+            <span class="text-3xl">🍋</span>
+            <span class="text-[11px] font-bold text-amber-800 mt-0.5">Lemon Mi</span>
+          </button>
+          <button id="melody-pad-2" onclick="handleMelodyPadTap(2)" class="squish h-20 rounded-2xl bg-sky-100 border-2 border-sky-300 flex flex-col items-center justify-center transition">
+            <span class="text-3xl">🫐</span>
+            <span class="text-[11px] font-bold text-sky-800 mt-0.5">Blueberry Sol</span>
+          </button>
+          <button id="melody-pad-3" onclick="handleMelodyPadTap(3)" class="squish h-20 rounded-2xl bg-purple-100 border-2 border-purple-300 flex flex-col items-center justify-center transition">
+            <span class="text-3xl">🍇</span>
+            <span class="text-[11px] font-bold text-purple-800 mt-0.5">Grape Do+</span>
+          </button>
+        </div>
+
+        <p id="melody-status-msg" class="rounded-2xl bg-purple-50/90 border border-purple-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Start Melody (or Spacebar) and listen closely to the 4-round tune! 🎶
+        </p>
+
+        <button id="melody-start-btn" onclick="startMelodyEcho()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-purple-400 to-pink-500 hover:opacity-95 text-white font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start Melody!
+        </button>
+      </div>
+
+      <!-- Game 7: Berry Pop Garden -->
+      <div id="game-panel-berry" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Berry Pop Garden 🎯🍓</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">
+              ⏱️ <span id="berry-timer">12.0s</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-pink-100 text-pink-700">
+              🍓 <span id="berry-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 <span id="berry-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Pop sweet berries (<span class="font-bold text-stone-700">🍓 🍋 🫐</span>) and skip thorny <span class="font-bold text-stone-700">🌵</span> tiles!</p>
+
+        <div id="berry-game-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-sm mx-auto mb-4"></div>
+
+        <p id="berry-status-msg" class="rounded-2xl bg-rose-50/90 border border-rose-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Start (or Spacebar) to pop berries in 12 seconds! 🍓✨
+        </p>
+
+        <button id="berry-start-btn" onclick="startBerryPop()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-rose-400 via-pink-400 to-amber-400 hover:opacity-95 text-white font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start 12s Berry Pop!
+        </button>
+      </div>
+
+      <!-- Game 8: Shooting Star Dash -->
+      <div id="game-panel-dash" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Shooting Star Dash ⚡🌟</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">
+              ⏱️ <span id="dash-timer">12.0s</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">
+              🌟 <span id="dash-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 <span id="dash-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Dash with <span class="font-bold text-stone-700">← / →</span> to collect <span class="font-bold text-stone-700">🌟</span> & <span class="font-bold text-stone-700">💫</span> while dodging <span class="font-bold text-stone-700">☄️</span> meteors!</p>
+
+        <div class="max-w-sm mx-auto rounded-2xl bg-gradient-to-b from-indigo-50 via-purple-50 to-amber-50 border-2 border-indigo-200 p-3 mb-3">
+          <div id="dash-row-top" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl mb-2">
+            <div class="rounded-xl bg-white/65 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/65 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/65 h-full flex items-center justify-center"></div>
+          </div>
+          <div id="dash-row-mid" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl mb-2">
+            <div class="rounded-xl bg-white/75 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/75 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/75 h-full flex items-center justify-center"></div>
+          </div>
+          <div id="dash-row-hamster" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl">
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center">🐹</div>
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto mb-4">
+          <button onclick="moveDashHamster(0)" class="squish py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-stone-800 text-xs font-bold transition">
+            ⬅️ Left Lane
+          </button>
+          <button onclick="moveDashHamster(1)" class="squish py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-stone-800 text-xs font-bold transition">
+            ⬆️ Mid Lane
+          </button>
+          <button onclick="moveDashHamster(2)" class="squish py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-stone-800 text-xs font-bold transition">
+            Right Lane ➡️
+          </button>
+        </div>
+
+        <p id="dash-status-msg" class="rounded-2xl bg-indigo-50/90 border border-indigo-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Space (or Start Dash) and use ← / → to scoop up shooting stars! 🌟
+        </p>
+
+        <button id="dash-start-btn" onclick="startStarDash()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-400 via-purple-400 to-amber-400 hover:opacity-95 text-stone-900 font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start 12s Dash!
+        </button>
+      </div>
+
+      <!-- Game 9: Bubble Pop -->
+      <div id="game-panel-bubble" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Soft Bubble Pop 🫧🐹</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">
+              ⏱️ <span id="bubble-timer">12.0s</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800">
+              🫧 <span id="bubble-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 <span id="bubble-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Pop floating bubbles (<span class="font-bold text-stone-700">🫧 💖 ✨</span>) and avoid prickly <span class="font-bold text-stone-700">🦔</span> tiles!</p>
+
+        <div id="bubble-game-grid" class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-sm mx-auto mb-4"></div>
+
+        <p id="bubble-status-msg" class="rounded-2xl bg-sky-50/90 border border-sky-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Start (or Spacebar) to pop bubbles in 12 seconds! 🫧✨
+        </p>
+
+        <button id="bubble-start-btn" onclick="startBubblePop()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-sky-400 via-teal-400 to-pink-400 hover:opacity-95 text-white font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start 12s Bubble Pop!
+        </button>
+      </div>
+
+      <!-- Game 10: Lucky Clover Hop -->
+      <div id="game-panel-clover" class="hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="font-cute text-xl sm:text-2xl font-bold text-stone-800">Lucky Clover Hop 🍀🎀</h2>
+          <div class="flex items-center gap-1.5 text-xs font-bold">
+            <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
+              ⏱️ <span id="clover-timer">12.0s</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-lime-100 text-lime-900">
+              🍀 <span id="clover-score">0</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-full bg-violet-100 text-violet-700">
+              🏆 <span id="clover-best">0</span>
+            </span>
+          </div>
+        </div>
+        <p class="text-xs text-stone-500 mb-4">Hop with <span class="font-bold text-stone-700">← / →</span> to collect <span class="font-bold text-stone-700">🍀</span> & <span class="font-bold text-stone-700">🎀</span> while dodging <span class="font-bold text-stone-700">🥀</span> petals!</p>
+
+        <div class="max-w-sm mx-auto rounded-2xl bg-gradient-to-b from-emerald-50 via-lime-50 to-amber-50 border-2 border-emerald-200 p-3 mb-3">
+          <div id="clover-row-top" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl mb-2">
+            <div class="rounded-xl bg-white/65 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/65 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/65 h-full flex items-center justify-center"></div>
+          </div>
+          <div id="clover-row-mid" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl mb-2">
+            <div class="rounded-xl bg-white/75 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/75 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-white/75 h-full flex items-center justify-center"></div>
+          </div>
+          <div id="clover-row-hamster" class="grid grid-cols-3 gap-2 h-14 items-center text-3xl">
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center"></div>
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center">🐹</div>
+            <div class="rounded-xl bg-amber-100/90 border border-amber-300 h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 max-w-sm mx-auto mb-4">
+          <button onclick="moveCloverHamster(0)" class="squish py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-stone-800 text-xs font-bold transition">
+            ⬅️ Left Lane
+          </button>
+          <button onclick="moveCloverHamster(1)" class="squish py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-stone-800 text-xs font-bold transition">
+            ⬆️ Mid Lane
+          </button>
+          <button onclick="moveCloverHamster(2)" class="squish py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-stone-800 text-xs font-bold transition">
+            Right Lane ➡️
+          </button>
+        </div>
+
+        <p id="clover-status-msg" class="rounded-2xl bg-emerald-50/90 border border-emerald-200 px-4 py-2.5 text-xs sm:text-sm font-semibold text-stone-700 mb-4">
+          Press Space (or Start Clover Hop) and use ← / → to gather lucky clovers! 🍀
+        </p>
+
+        <button id="clover-start-btn" onclick="startCloverHop()" class="squish px-6 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-lime-400 to-amber-400 hover:opacity-95 text-stone-900 font-cute font-semibold text-sm sm:text-base shadow-md transition">
+          Start 12s Clover Hop!
+        </button>
+      </div>
+
+      <!-- Mini-Game Finish Surprise Box -->
+      <div id="game-surprise-box" class="hidden mt-6 pt-5 border-t border-pink-100 text-center">
+        <div class="rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-amber-50 via-rose-50 to-purple-50 border-2 border-amber-300 unlock-pop">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="surprise-pill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900">
+              Finish Surprise
+            </span>
+            <button onclick="hideGameSurprise()" class="text-[11px] font-bold text-stone-400 hover:text-rose-500 transition">
+              Hide ✕
+            </button>
+          </div>
+          <div id="surprise-emoji" class="text-3xl mb-1">🎁✨</div>
+          <h3 id="surprise-title" class="font-cute font-bold text-lg text-stone-800 mb-1">
+            Sweet Finish Surprise!
+          </h3>
+          <p id="surprise-message" class="text-xs sm:text-sm font-semibold text-stone-700 leading-relaxed max-w-md mx-auto mb-3">
+            You finished the mini-game—here’s a tiny extra cheer-up from me!
+          </p>
+          <button id="copy-surprise-btn" onclick="copyGameSurprise()" class="squish inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-xs transition">
+            <span id="copy-surprise-icon">📋</span>
+            <span id="copy-surprise-label">Copy Surprise</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Sweet Note Jar + Custom Note Dropper -->
+    <section class="bubble-card rounded-[2rem] p-6 sm:p-8 text-center mb-7">
+      <div class="text-4xl mb-2">🫙✨</div>
+      <h2 class="font-cute text-2xl font-bold text-stone-800 mb-1">Pop a Note From the Jar</h2>
+      <p class="text-xs text-stone-500 mb-5">Each slip has a cute reminder or sweet thought picked just for you.</p>
+
+      <div class="rounded-2xl bg-pink-50/90 border-2 border-pink-200/80 p-5 mb-5 min-h-[96px] flex flex-col items-center justify-center">
+        <span id="jar-badge" class="text-[11px] font-bold uppercase tracking-wider text-pink-500 mb-1">
+          Sweet Note #1
+        </span>
+        <p id="jar-note" class="text-stone-800 font-semibold text-sm sm:text-base">
+          You’re my favorite person to talk to, even through a screen miles away. 💖
+        </p>
+      </div>
+
+      <button onclick="popNote()" class="squish px-6 py-3 rounded-2xl bg-gradient-to-r from-pink-400 via-rose-400 to-amber-400 hover:opacity-95 text-white font-cute font-semibold text-base shadow-md transition mb-5">
+        ✨ Pop Another Cute Note
+      </button>
+
+      <div class="pt-4 border-t border-pink-100 text-left">
+        <label for="custom-note-input" class="block text-xs font-bold text-stone-600 mb-1.5">
+          ✍️ Tuck a Custom Note Into the Jar
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="custom-note-input" type="text" maxlength="160" placeholder="Write a sweet message to save in the jar..." class="flex-1 px-3.5 py-2 rounded-xl bg-white border-2 border-pink-200 focus:outline-none focus:border-rose-400 text-xs sm:text-sm text-stone-800" />
+          <button onclick="addCustomJarNote()" class="squish px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-xs transition shrink-0">
+            Save to Jar 💌
+          </button>
+        </div>
+        <p id="custom-note-status" class="text-[11px] font-semibold text-rose-600 mt-1.5 min-h-[16px]"></p>
+      </div>
+    </section>
+
+    <!-- 4. Daily Mood Forecast Check-In -->
+    <section class="bubble-card rounded-[2rem] p-6 sm:p-8 text-center mb-7">
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-600">
+        Daily Weather Report
+      </span>
+      <h2 class="font-cute text-2xl font-bold text-stone-800 mt-1 mb-1">How’s Your Day Feeling? 🌤️</h2>
+      <p class="text-xs text-stone-500 mb-4">Tap your vibe today and the hamster will tailor a sweet message for you.</p>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+        <button onclick="pickDayWeather('sunny')" class="squish rounded-2xl p-3 bg-amber-50 hover:bg-amber-100 border-2 border-amber-200 transition">
+          <div class="text-2xl mb-0.5">☀️</div>
+          <div class="font-cute text-xs sm:text-sm font-semibold text-stone-800">Sunny & Bright</div>
+        </button>
+        <button onclick="pickDayWeather('cloudy')" class="squish rounded-2xl p-3 bg-slate-50 hover:bg-slate-100 border-2 border-slate-200 transition">
+          <div class="text-2xl mb-0.5">☁️</div>
+          <div class="font-cute text-xs sm:text-sm font-semibold text-stone-800">A Little Cloudy</div>
+        </button>
+        <button onclick="pickDayWeather('rainy')" class="squish rounded-2xl p-3 bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 transition">
+          <div class="text-2xl mb-0.5">🌧️</div>
+          <div class="font-cute text-xs sm:text-sm font-semibold text-stone-800">Rainy / Heavy</div>
+        </button>
+        <button onclick="pickDayWeather('sleepy')" class="squish rounded-2xl p-3 bg-violet-50 hover:bg-violet-100 border-2 border-violet-200 transition">
+          <div class="text-2xl mb-0.5">🔋</div>
+          <div class="font-cute text-xs sm:text-sm font-semibold text-stone-800">Low Battery</div>
+        </button>
+      </div>
+
+      <div id="weather-reply" class="rounded-2xl bg-rose-50/90 border border-rose-200 px-4 py-3 text-xs sm:text-sm font-semibold text-stone-700 min-h-[52px] flex items-center justify-center">
+        Pick a weather mood above for a custom hamster check-in! 🐹💛
+      </div>
+    </section>
+
+    <!-- 5. Sweet Compliment & Nickname Spinner -->
+    <section class="bubble-card rounded-[2rem] p-6 sm:p-8 text-center mb-7">
+      <span class="text-xs font-bold uppercase tracking-wider text-pink-500">
+        Sweet Booster
+      </span>
+      <h2 class="font-cute text-2xl font-bold text-stone-800 mt-1 mb-4">Cute Compliment Spinner 🌸</h2>
+
+      <div class="rounded-2xl bg-gradient-to-br from-pink-50 via-amber-50 to-indigo-50 border-2 border-pink-200/80 p-5 mb-4 min-h-[84px] flex items-center justify-center">
+        <p id="compliment-display" class="text-stone-800 font-semibold text-sm sm:text-base">
+          You have the kindest heart—and you make even ordinary days feel extra special. 💖
+        </p>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2.5">
+        <button onclick="spinCompliment()" class="squish px-5 py-2 rounded-2xl bg-pink-400 hover:bg-pink-500 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          🌸 New Sweet Line
+        </button>
+        <button id="copy-compliment-btn" onclick="copyCompliment()" class="squish px-4 py-2 rounded-2xl bg-white hover:bg-stone-50 text-stone-700 border-2 border-stone-200 text-xs sm:text-sm font-bold transition">
+          <span id="copy-compliment-icon">📋</span>
+          <span id="copy-compliment-label">Copy Line</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. Calm Breathing Bubble (4-4-4) -->
+    <section class="bubble-card rounded-[2rem] p-6 sm:p-8 text-center mb-7">
+      <span class="text-xs font-bold uppercase tracking-wider text-teal-600">
+        Mini Reset
+      </span>
+      <h2 class="font-cute text-2xl font-bold text-stone-800 mt-1 mb-1">Cozy Breathing Bubble 🫧</h2>
+      <p class="text-xs text-stone-500 mb-5">Follow the gentle bubble: breathe in for 4s, hold for 4s, breathe out for 4s.</p>
+
+      <div class="py-3 flex flex-col items-center justify-center">
+        <div id="breath-circle" class="breath-bubble w-28 h-28 rounded-full bg-teal-100 border-4 border-teal-300 flex flex-col items-center justify-center shadow-inner mb-4">
+          <span id="breath-phase" class="font-cute text-base font-bold text-teal-900">Ready</span>
+          <span id="breath-sec" class="text-xs font-bold text-teal-700 mt-0.5">4s cycle</span>
+        </div>
+
+        <button id="breath-toggle-btn" onclick="toggleBreathingGuide()" class="squish px-5 py-2 rounded-2xl bg-teal-500 hover:bg-teal-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          Start Breathing Bubble
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. Tiny Love Coupons -->
+    <section class="bubble-card rounded-[2rem] p-6 sm:p-8 text-center mb-7">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-bold uppercase tracking-wider text-rose-500">
+          Pocket Coupons
+        </span>
+        <span id="coupon-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700">
+          Coupon 1 of 4
+        </span>
+      </div>
+
+      <div class="rounded-2xl bg-gradient-to-r from-amber-50 via-rose-50 to-pink-50 border-2 border-dashed border-rose-300 p-5 mb-4">
+        <div id="coupon-icon" class="text-3xl mb-1.5">🎟️</div>
+        <h3 id="coupon-title" class="font-cute text-lg sm:text-xl font-bold text-stone-800 mb-1">
+          Zero-Guilt Rest Pass
+        </h3>
+        <p id="coupon-desc" class="text-xs sm:text-sm font-semibold text-stone-600 mb-3">
+          Redeemable anytime you need to step back, breathe, and take a gentle break without feeling bad.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="coupon-claim-btn" onclick="toggleClaimCurrentCoupon()" class="squish px-4 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-xs transition">
+            Claim Coupon 💖
+          </button>
+          <button onclick="nextCoupon()" class="squish px-4 py-1.5 rounded-xl bg-white hover:bg-stone-50 text-stone-700 border border-stone-200 text-xs font-bold transition">
+            Next Coupon →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. This or That Cozy Break Picker -->
+    <section class="bubble-card rounded-[2rem] p-6 sm:p-8 text-center mb-7">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-500">
+          This or That?
+        </span>
+        <span id="tot-progress" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">
+          Round 1 of 4
+        </span>
+      </div>
+
+      <h2 id="tot-prompt" class="font-cute text-2xl font-bold text-stone-800 mb-5">
+        Pick your cozy study-break vibe ✨
+      </h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+        <button id="tot-a" onclick="pickThisOrThat('A')" class="squish rounded-2xl p-4 bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-center transition">
+          <div id="tot-a-emoji" class="text-3xl mb-1">🍵</div>
+          <div id="tot-a-label" class="font-cute font-semibold text-base text-stone-800">Warm Drink</div>
+        </button>
+
+        <button id="tot-b" onclick="pickThisOrThat('B')" class="squish rounded-2xl p-4 bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 text-center transition">
+          <div id="tot-b-emoji" class="text-3xl mb-1">🧊</div>
+          <div id="tot-b-label" class="font-cute font-semibold text-base text-stone-800">Cold Drink</div>
+        </button>
+      </div>
+
+      <div id="tot-feedback" class="rounded-2xl bg-amber-50/90 border border-amber-200 px-4 py-3 text-xs sm:text-sm font-semibold text-stone-700 min-h-[48px] flex items-center justify-center mb-4">
+        Tap either side to make your pick!
+      </div>
+
+      <button onclick="nextThisOrThat()" class="squish px-5 py-2.5 rounded-2xl bg-stone-800 hover:bg-stone-700 text-white text-xs sm:text-sm font-bold transition">
+        Next This or That →
+      </button>
+    </section>
+
+    <!-- Cozy Miles-Apart Daily Sign-Off Card -->
+    <div class="bubble-card rounded-[2rem] p-5 text-center mb-6">
+      <div class="text-2xl mb-1">💌🌍🐹</div>
+      <p class="font-cute text-base sm:text-lg font-semibold text-stone-800">
+        “Even across the miles, you’re always my favorite thought of the day.”
+      </p>
+      <p class="text-xs text-stone-500 mt-1">
+        Pocket Hamster &amp; Sweet Jar • Built with extra cozy vibes
+      </p>
+    </div>
+
+    <footer class="text-center mt-8 text-xs font-semibold text-stone-600">
+      Made with lots of love by <span id="maker-name" class="text-rose-600">Cean</span> 🌸
+    </footer>
+  </div>
+
+  <script>
+    const CONFIG = {
+      bfNickname: "My Boy",
+      makerName: "Cean",
+      squishLines: [
+        "Squeak! You're doing such a good job, even when things feel heavy! 🐹✨",
+        "Sending extra soft headpats straight across the miles! 🐾💛",
+        "Don't forget to blink, breathe, and smile a little bit! 😊",
+        "You're super cute when you try hard—and even cuter when you rest! 🍓"
+      ],
+      stamps: [
+        { icon: "💖", text: "APPROVED BY CEAN • EXTRA CUTE" },
+        { icon: "☁️", text: "OFFICIAL ZERO-STRESS ZONE" },
+        { icon: "🧸", text: "CERTIFIED SOFT BOY ENERGY" },
+        { icon: "🌟", text: "GOLD STAR FOR TRYING TODAY" }
+      ],
+      drawerActions: {
+        seed: {
+          emoji: "🌻🐹",
+          quote: "\"Crunch crunch! Sunflower seeds are tiny golden happiness! 🌻💛\"",
+          burst: ["🌻", "💛", "✨"],
+          notes: [783.99, 1046.5]
+        },
+        lettuce: {
+          emoji: "🥬🐹",
+          quote: "\"Munch munch! Crispy mini lettuce makes me feel so fancy! 🥬🌿\"",
+          burst: ["🥬", "🌿", "💚"],
+          notes: [659.25, 783.99]
+        },
+        yarn: {
+          emoji: "🧶🐹",
+          quote: "\"Boop-boop! Rolling a soft pink yarn ball just for you! 🧶💕\"",
+          burst: ["🧶", "💕", "🌸"],
+          notes: [587.33, 880.0]
+        },
+        bell: {
+          emoji: "🔔🐹",
+          quote: "\"Ding-ding! Ringing the tiny bell to send extra good luck! 🔔⭐\"",
+          burst: ["🔔", "⭐", "✨"],
+          notes: [1046.5, 1318.5]
+        }
+      },
+      stickers: ["🐹", "🤗", "🍪", "🍓", "⭐", "🌈"],
+      secretNote: {
+        badge: "All Stickers Collected! 🎉",
+        title: "For My Favorite Boy 💖",
+        message: "You unlocked the secret! No matter how busy school gets or how far apart we are, I’m always so proud of you and so lucky I get to call you mine. 🐹💌"
+      },
+      gameSurprises: {
+        cookie: {
+          pill: "Cookie Rush Finished!",
+          emoji: "🍪✨",
+          title: "Golden Cookie Crumbs Surprise",
+          message: "Your hamster swept up every cookie crumb for you! You’re doing amazing—don’t forget to grab a real snack and stretch your hands too. 🐹💛"
+        },
+        match: {
+          pill: "All 6 Pairs Matched!",
+          emoji: "🍓🎀",
+          title: "Sweet Pair Champion Surprise",
+          message: "Sharp eyes and cozy focus! Just like matching all six sweet pairs, we always find our way back to cheering each other on. 💖✨"
+        },
+        seed: {
+          pill: "Seed Toss Finished!",
+          emoji: "🌻🎯",
+          title: "Sunny Aim Star Surprise",
+          message: "Bullseye energy unlocked! Even when life feels a little wobbly, your steady heart always finds the sweet spot. ☀️🐹"
+        },
+        catch: {
+          pill: "Heart Catch Finished!",
+          emoji: "💖🤗",
+          title: "Heart Catcher Hug Surprise",
+          message: "You caught a pocketful of hearts and dodged the clouds! Consider this your official bonus hug from across the miles. 🤍🐾"
+        },
+        cloud: {
+          pill: "Cloud Hop Finished!",
+          emoji: "☁️🌈",
+          title: "Fluffy Cloud Hopper Surprise",
+          message: "Bouncing right above the storm clouds like a pro! No matter how cloudy a day looks, clear skies and my cheerleading are always waiting for you. 🌤️🐹"
+        },
+        melody: {
+          pill: "Melody Echo Finished!",
+          emoji: "🎶💜",
+          title: "Sweet Melody Maestro Surprise",
+          message: "You echoed every single note back! Even across the distance, you and I are always on the exact same cozy wavelength. 🎵💖"
+        },
+        berry: {
+          pill: "Berry Pop Finished!",
+          emoji: "🍓🎯",
+          title: "Sweet Berry Popper Surprise",
+          message: "Sweet berries popped and thorns dodged! Here’s a fresh basket of good vibes and soft smiles for the rest of your day. 🍓💛"
+        },
+        dash: {
+          pill: "Star Dash Finished!",
+          emoji: "⚡🌟",
+          title: "Shooting Star Dasher Surprise",
+          message: "Zooming past meteors to catch shooting stars! You’ve got quick reflexes and a bright spark that never fades. ✨🐹"
+        },
+        bubble: {
+          pill: "Bubble Pop Finished!",
+          emoji: "🫧🐹",
+          title: "Soft Bubble Popper Surprise",
+          message: "Popping airy bubbles and keeping things light! Here’s a calm, bubbly little cheer-up for whatever comes next. 🫧💖"
+        },
+        clover: {
+          pill: "Lucky Clover Finished!",
+          emoji: "🍀🎀",
+          title: "Four-Leaf Clover Charm Surprise",
+          message: "Gathering lucky clovers and ribbons along the way! Wishing you extra good luck, gentle smiles, and bright moments ahead. 🍀✨"
+        }
+      },
+      notes: [
+        {
+          tag: "Sweet Note #1",
+          text: "You’re my favorite person to talk to, even through a screen miles away. 💖"
+        },
+        {
+          tag: "Tiny Reminder",
+          text: "Even on tough days, you make my world brighter just by being in it. 🌸"
+        },
+        {
+          tag: "Pocket Cheer",
+          text: "Take a slow breath, drink some water, and remember I’m always in your corner! 🥤✨"
+        },
+        {
+          tag: "Soft Thought",
+          text: "If I were right next to you, I’d give you the longest squeeze right now. 🧸🤍"
+        },
+        {
+          tag: "Good Luck Charm",
+          text: "Sprinkling extra luck, calm energy, and good vibes onto your day! 🍀⭐"
+        }
+      ],
+      compliments: [
+        "You have the kindest heart—and you make even ordinary days feel extra special. 💖",
+        "Even when you think you’re moving slowly, you’re still moving forward—and I’m cheering every step! 🌟",
+        "Your laugh and sweet energy are my favorite comfort sounds in the whole world. 🐹🎶",
+        "You deserve gentle rest, good snacks, and someone reminding you how loved you are. 🍪🤍",
+        "No matter how busy life gets, you’re always top-tier in my book. 🍓✨"
+      ],
+      weatherReplies: {
+        sunny: "☀️ Sunshine mode! Keep riding that good energy—and save a little smile for me too! 🐹💛",
+        cloudy: "☁️ A little cloudy is totally okay. Let’s take things one small step at a time together. 🤍",
+        rainy: "🌧️ Sending you an extra-warm umbrella and a giant hug. You don’t have to carry it all alone! 🤗💖",
+        sleepy: "🔋 Low battery alert! Rest your eyes for a bit if you can—your hamster says nap time is valid. 💤🐹"
+      },
+      coupons: [
+        {
+          id: "rest-pass",
+          icon: "🧸",
+          title: "Zero-Guilt Rest Pass",
+          desc: "Redeemable anytime you need to step back, breathe, and take a gentle break without feeling bad."
+        },
+        {
+          id: "super-hug",
+          icon: "🤗",
+          title: "Extra-Long Hug Voucher",
+          desc: "Good for one extra-tight squeeze (and a forehead pat) as soon as we’re together again."
+        },
+        {
+          id: "pep-talk",
+          icon: "🌟",
+          title: "Instant Pep-Talk Ticket",
+          desc: "Cash this in whenever self-doubt pops up—I’ll remind you how capable and awesome you are."
+        },
+        {
+          id: "snack-buddy",
+          icon: "🍪",
+          title: "Cozy Snack & Chat Pass",
+          desc: "Valid for a sweet treat check-in and zero-pressure stories about whatever’s on your mind."
+        }
+      ],
+      thisOrThat: [
+        {
+          prompt: "What sounds better for a quick sip right now?",
+          a: { emoji: "🍵", label: "Warm Drink", reply: "Cozy choice! Sip slow and let your shoulders relax. 💛" },
+          b: { emoji: "🧊", label: "Cold Drink", reply: "Refreshing pick! Great way to wake up a sleepy brain. ✨" }
+        },
+        {
+          prompt: "How do you want to rest your body for 2 minutes?",
+          a: { emoji: "🙆‍♂️", label: "Stretch & Stand", reply: "Good for your back and posture—stand up and wiggle a bit! 🌿" },
+          b: { emoji: "😌", label: "Close Eyes & Breathe", reply: "Soft reset! 5 slow breaths and your mind gets a tiny breather. ☁️" }
+        },
+        {
+          prompt: "Pick your background vibe for the next task:",
+          a: { emoji: "🎧", label: "Soft Music / Beats", reply: "Smooth vibes on! Keep the volume gentle so you don't get tired. 🎵" },
+          b: { emoji: "🤫", label: "Peace & Quiet", reply: "Calm and quiet—sometimes zero noise is the best reset. 🌙" }
+        },
+        {
+          prompt: "What kind of cheer-up do you want from me next?",
+          a: { emoji: "💌", label: "Sweet Pep Talk", reply: "Reminder: You’re capable, smart, and doing way better than you think! 💖" },
+          b: { emoji: "😂", label: "Silly Distraction", reply: "Pretend the hamster just wore a tiny hat and did a backflip. 🐹🎩" }
+        }
+      ]
+    };
+
+    document.getElementById("bf-nickname").textContent = CONFIG.bfNickname;
+    document.getElementById("maker-name").textContent = CONFIG.makerName;
+    document.getElementById("sticker-total").textContent = CONFIG.stickers.length;
+    document.getElementById("secret-badge").textContent = CONFIG.secretNote.badge;
+    document.getElementById("secret-title").textContent = CONFIG.secretNote.title;
+    document.getElementById("secret-message").textContent = CONFIG.secretNote.message;
+
+    // ==========================================
+    // MINI-GAME FINISH SURPRISE ENGINE
+    // ==========================================
+    let currentSurpriseText = "";
+    let copySurpriseTimeout = null;
+
+    function showGameSurprise(gameKey, extraDetail = "") {
+      const data = CONFIG.gameSurprises[gameKey];
+      if (!data) return;
+
+      const box = document.getElementById("game-surprise-box");
+      const inner = box.querySelector("div");
+      document.getElementById("surprise-pill").textContent = data.pill;
+      document.getElementById("surprise-emoji").textContent = data.emoji;
+      document.getElementById("surprise-title").textContent = data.title;
+      document.getElementById("surprise-message").textContent = extraDetail
+        ? `${data.message} (${extraDetail})`
+        : data.message;
+
+      currentSurpriseText = `${data.title}\n\n${document.getElementById("surprise-message").textContent}`;
+      document.getElementById("copy-surprise-icon").textContent = "📋";
+      document.getElementById("copy-surprise-label").textContent = "Copy Surprise";
+
+      box.classList.remove("hidden");
+      if (inner) {
+        inner.classList.remove("unlock-pop");
+        void inner.offsetWidth;
+        inner.classList.add("unlock-pop");
+      }
+      spawnFloatingBurst(["🎁", data.emoji, "✨"], 6);
+    }
+
+    function hideGameSurprise() {
+      document.getElementById("game-surprise-box").classList.add("hidden");
+    }
+
+    async function copyGameSurprise() {
+      if (!currentSurpriseText) return;
+      const didCopy = await writeClipboardText(currentSurpriseText);
+      if (didCopy) {
+        playGentleChime([659.25, 880.0]);
+        document.getElementById("copy-surprise-icon").textContent = "✓";
+        document.getElementById("copy-surprise-label").textContent = "Copied!";
+        clearTimeout(copySurpriseTimeout);
+        copySurpriseTimeout = setTimeout(() => {
+          document.getElementById("copy-surprise-icon").textContent = "📋";
+          document.getElementById("copy-surprise-label").textContent = "Copy Surprise";
+        }, 1600);
+      }
+    }
+
+    // ==========================================
+    // THEME PALETTE SWITCHER
+    // ==========================================
+    const THEMES = {
+      berry: {
+        bodyClass: "theme-berry",
+        pillEmoji: "🍓",
+        pillClass: "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-100 border-2 border-pink-200 text-pink-700 text-xs font-bold mb-3 transition"
+      },
+      honey: {
+        bodyClass: "theme-honey",
+        pillEmoji: "🍯",
+        pillClass: "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 text-amber-900 text-xs font-bold mb-3 transition"
+      },
+      lavender: {
+        bodyClass: "theme-lavender",
+        pillEmoji: "🪻",
+        pillClass: "inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100 border-2 border-purple-200 text-purple-800 text-xs font-bold mb-3 transition"
+      }
+    };
+
+    // ==========================================
+    // LOCALSTORAGE PERSISTENCE
+    // ==========================================
+    const STORAGE_KEY = "hamsterAppStateV15";
+
+    let hugs = 0;
+    let treats = 0;
+    let bestCookieScore = 0;
+    let bestMatchMoves = null;
+    let bestSeedScore = 0;
+    let bestCatchScore = 0;
+    let bestCloudScore = 0;
+    let bestMelodyScore = 0;
+    let bestBerryScore = 0;
+    let bestDashScore = 0;
+    let bestBubbleScore = 0;
+    let bestCloverScore = 0;
+    let soundMuted = false;
+    let musicEnabled = false;
+    let musicMood = "lullaby";
+    let themeKey = "berry";
+    let hamsterHat = "none";
+    let customNotes = [];
+    const claimedCoupons = new Set();
+    const unlockedStickers = new Set();
+    let secretUnlocked = false;
+
+    function saveProgress() {
+      try {
+        const payload = {
+          hugs,
+          treats,
+          bestCookieScore,
+          bestMatchMoves,
+          bestSeedScore,
+          bestCatchScore,
+          bestCloudScore,
+          bestMelodyScore,
+          bestBerryScore,
+          bestDashScore,
+          bestBubbleScore,
+          bestCloverScore,
+          soundMuted,
+          musicEnabled,
+          musicMood,
+          themeKey,
+          hamsterHat,
+          customNotes,
+          claimedCoupons: Array.from(claimedCoupons),
+          stickers: Array.from(unlockedStickers)
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (_) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+
+        hugs = Number.isFinite(parsed.hugs) ? Math.max(0, parsed.hugs) : 0;
+        treats = Number.isFinite(parsed.treats) ? Math.max(0, parsed.treats) : 0;
+        bestCookieScore = Number.isFinite(parsed.bestCookieScore) ? Math.max(0, parsed.bestCookieScore) : 0;
+        bestMatchMoves = Number.isFinite(parsed.bestMatchMoves) && parsed.bestMatchMoves > 0 ? parsed.bestMatchMoves : null;
+        bestSeedScore = Number.isFinite(parsed.bestSeedScore) ? Math.max(0, parsed.bestSeedScore) : 0;
+        bestCatchScore = Number.isFinite(parsed.bestCatchScore) ? Math.max(0, parsed.bestCatchScore) : 0;
+        bestCloudScore = Number.isFinite(parsed.bestCloudScore) ? Math.max(0, parsed.bestCloudScore) : 0;
+        bestMelodyScore = Number.isFinite(parsed.bestMelodyScore) ? Math.max(0, parsed.bestMelodyScore) : 0;
+        bestBerryScore = Number.isFinite(parsed.bestBerryScore) ? Math.max(0, parsed.bestBerryScore) : 0;
+        bestDashScore = Number.isFinite(parsed.bestDashScore) ? Math.max(0, parsed.bestDashScore) : 0;
+        bestBubbleScore = Number.isFinite(parsed.bestBubbleScore) ? Math.max(0, parsed.bestBubbleScore) : 0;
+        bestCloverScore = Number.isFinite(parsed.bestCloverScore) ? Math.max(0, parsed.bestCloverScore) : 0;
+        soundMuted = Boolean(parsed.soundMuted);
+        musicEnabled = Boolean(parsed.musicEnabled);
+        if (parsed.musicMood === "lullaby" || parsed.musicMood === "upbeat") {
+          musicMood = parsed.musicMood;
+        }
+        if (Object.prototype.hasOwnProperty.call(THEMES, parsed.themeKey)) {
+          themeKey = parsed.themeKey;
+        }
+        if (["none", "hat", "berry", "blossom"].includes(parsed.hamsterHat)) {
+          hamsterHat = parsed.hamsterHat;
+        }
+        if (Array.isArray(parsed.customNotes)) {
+          customNotes = parsed.customNotes.filter((n) => typeof n === "string" && n.trim().length > 0);
+        }
+        if (Array.isArray(parsed.claimedCoupons)) {
+          parsed.claimedCoupons.forEach((id) => claimedCoupons.add(id));
+        }
+
+        if (Array.isArray(parsed.stickers)) {
+          parsed.stickers.forEach((em) => {
+            if (CONFIG.stickers.includes(em)) {
+              unlockedStickers.add(em);
+            }
+          });
+        }
+
+        if (unlockedStickers.size >= CONFIG.stickers.length) {
+          secretUnlocked = true;
+        }
+      } catch (_) {}
+    }
+
+    function applyThemeUI() {
+      const palette = THEMES[themeKey] || THEMES.berry;
+      document.body.classList.remove("theme-berry", "theme-honey", "theme-lavender");
+      document.body.classList.add(palette.bodyClass);
+
+      const pill = document.getElementById("header-pill");
+      pill.className = palette.pillClass;
+      document.getElementById("header-pill-emoji").textContent = palette.pillEmoji;
+      document.getElementById("header-pill-emoji-right").textContent = palette.pillEmoji;
+
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        const active = btn.dataset.theme === themeKey;
+        btn.className = active
+          ? "theme-btn squish px-3 py-1.5 rounded-full bg-stone-800 text-white border-2 border-stone-800 text-xs font-bold shadow-sm transition"
+          : "theme-btn squish px-3 py-1.5 rounded-full bg-white/90 hover:bg-white border-2 border-stone-200 text-stone-700 text-xs font-bold shadow-sm transition";
+      });
+    }
+
+    function setThemePalette(nextTheme) {
+      if (!Object.prototype.hasOwnProperty.call(THEMES, nextTheme)) return;
+      themeKey = nextTheme;
+      applyThemeUI();
+      saveProgress();
+      playGentleChime([659.25, 880.0]);
+    }
+
+    function updateMilestoneBanner() {
+      const el = document.getElementById("milestone-text");
+      const totalStickers = unlockedStickers.size;
+      if (totalStickers >= CONFIG.stickers.length) {
+        el.textContent = `Master Collector (${totalStickers}/${totalStickers}) • Secret Love Note Unlocked!`;
+      } else if (hugs >= 10 || treats >= 10) {
+        el.textContent = `Super Cozy Buddy • ${hugs} Hugs & ${treats} Cookies Shared!`;
+      } else if (totalStickers > 0 || hugs > 0 || treats > 0) {
+        el.textContent = `Growing Bond • ${totalStickers}/${CONFIG.stickers.length} Stickers • ${hugs} Hugs • ${treats} Cookies`;
+      } else {
+        el.textContent = "Day-One Pocket Pal: Tap around to collect cute stickers!";
+      }
+    }
+
+    function syncCountersUI() {
+      document.getElementById("hug-count").textContent = hugs;
+      document.getElementById("treat-count").textContent = treats;
+      document.getElementById("game-best").textContent = bestCookieScore;
+      document.getElementById("match-best").textContent = bestMatchMoves ? `${bestMatchMoves}m` : "-";
+      document.getElementById("seed-best").textContent = bestSeedScore;
+      document.getElementById("catch-best").textContent = bestCatchScore;
+      document.getElementById("cloud-best").textContent = bestCloudScore;
+      document.getElementById("melody-best").textContent = bestMelodyScore;
+      document.getElementById("berry-best").textContent = bestBerryScore;
+      document.getElementById("dash-best").textContent = bestDashScore;
+      document.getElementById("bubble-best").textContent = bestBubbleScore;
+      document.getElementById("clover-best").textContent = bestCloverScore;
+
+      document.getElementById("sound-icon").textContent = soundMuted ? "🔇" : "🔊";
+      document.getElementById("sound-label").textContent = soundMuted ? "Muted" : "Chimes On";
+      document.getElementById("bgm-icon").textContent = musicEnabled ? "🎶" : "🎵";
+      document.getElementById("bgm-label").textContent = musicEnabled ? "Music On" : "Music Off";
+
+      const isUpbeat = musicMood === "upbeat";
+      document.getElementById("mood-icon").textContent = isUpbeat ? "✨" : "🌙";
+      document.getElementById("mood-label").textContent = isUpbeat ? "Upbeat Box" : "Cozy Lullaby";
+
+      applyThemeUI();
+      renderHamsterHatUI();
+      updateMilestoneBanner();
+    }
+
+    function resetSavedProgress() {
+      hugs = 0;
+      treats = 0;
+      bestCookieScore = 0;
+      bestMatchMoves = null;
+      bestSeedScore = 0;
+      bestCatchScore = 0;
+      bestCloudScore = 0;
+      bestMelodyScore = 0;
+      bestBerryScore = 0;
+      bestDashScore = 0;
+      bestBubbleScore = 0;
+      bestCloverScore = 0;
+      themeKey = "berry";
+      hamsterHat = "none";
+      customNotes = [];
+      claimedCoupons.clear();
+      unlockedStickers.clear();
+      secretUnlocked = false;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+      hideGameSurprise();
+      syncCountersUI();
+      renderStickerTray();
+      renderCoupon();
+      resetMatchGame();
+      document.getElementById("custom-note-status").textContent = "";
+      document.getElementById("hamster-quote").textContent =
+        '"Fresh start! Tap me whenever you want a tiny cheer-up!"';
+    }
+
+    // ==========================================
+    // MINI-GAME ARCADE SWITCHER & KEYBOARD CONTROLS
+    // ==========================================
+    let activeMiniGame = "cookie";
+    const ALL_GAMES = ["cookie", "match", "seed", "catch", "cloud", "melody", "berry", "dash", "bubble", "clover"];
+
+    function stopTimedMiniGames() {
+      if (gameRunning) finishCookieRush();
+      if (seedRunning) finishSeedToss();
+      if (catchRunning) finishHeartCatch();
+      if (cloudRunning) finishCloudHop();
+      if (melodyRunning) abortMelodyEcho();
+      if (berryRunning) finishBerryPop();
+      if (dashRunning) finishStarDash();
+      if (bubbleRunning) finishBubblePop();
+      if (cloverRunning) finishCloverHop();
+    }
+
+    function switchMiniGame(gameKey) {
+      if (!ALL_GAMES.includes(gameKey)) return;
+      if (gameKey !== activeMiniGame) {
+        stopTimedMiniGames();
+      }
+      activeMiniGame = gameKey;
+
+      ALL_GAMES.forEach((key) => {
+        const panel = document.getElementById(`game-panel-${key}`);
+        if (panel) {
+          panel.classList.toggle("hidden", key !== gameKey);
+        }
+      });
+
+      document.querySelectorAll(".game-tab").forEach((btn) => {
+        const isSelected = btn.dataset.game === gameKey;
+        btn.className = isSelected
+          ? "game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-stone-800 text-white transition"
+          : "game-tab squish px-3 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition";
+      });
+
+      if (gameKey === "seed") {
+        renderSeedLaneSelectionUI();
+      }
+    }
+
+    function isEditableTarget(el) {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+    }
+
+    function handleGlobalKeyDown(event) {
+      if (isEditableTarget(event.target)) return;
+
+      const key = event.key;
+      if (key !== "ArrowLeft" && key !== "ArrowRight" && key !== " " && event.code !== "Space") {
+        return;
+      }
+
+      const isSpace = key === " " || event.code === "Space";
+
+      if (activeMiniGame === "catch") {
+        if (key === "ArrowLeft") {
+          event.preventDefault();
+          moveCatchHamster(Math.max(0, catchHamsterLane - 1));
+        } else if (key === "ArrowRight") {
+          event.preventDefault();
+          moveCatchHamster(Math.min(2, catchHamsterLane + 1));
+        } else if (isSpace && !catchRunning) {
+          event.preventDefault();
+          startHeartCatch();
+        }
+        return;
+      }
+
+      if (activeMiniGame === "cloud") {
+        if (key === "ArrowLeft") {
+          event.preventDefault();
+          moveCloudHamster(Math.max(0, cloudHamsterLane - 1));
+        } else if (key === "ArrowRight") {
+          event.preventDefault();
+          moveCloudHamster(Math.min(2, cloudHamsterLane + 1));
+        } else if (isSpace && !cloudRunning) {
+          event.preventDefault();
+          startCloudHop();
+        }
+        return;
+      }
+
+      if (activeMiniGame === "dash") {
+        if (key === "ArrowLeft") {
+          event.preventDefault();
+          moveDashHamster(Math.max(0, dashHamsterLane - 1));
+        } else if (key === "ArrowRight") {
+          event.preventDefault();
+          moveDashHamster(Math.min(2, dashHamsterLane + 1));
+        } else if (isSpace && !dashRunning) {
+          event.preventDefault();
+          startStarDash();
+        }
+        return;
+      }
+
+      if (activeMiniGame === "clover") {
+        if (key === "ArrowLeft") {
+          event.preventDefault();
+          moveCloverHamster(Math.max(0, cloverHamsterLane - 1));
+        } else if (key === "ArrowRight") {
+          event.preventDefault();
+          moveCloverHamster(Math.min(2, cloverHamsterLane + 1));
+        } else if (isSpace && !cloverRunning) {
+          event.preventDefault();
+          startCloverHop();
+        }
+        return;
+      }
+
+      if (activeMiniGame === "seed") {
+        if (key === "ArrowLeft") {
+          event.preventDefault();
+          stepSelectedSeedLane(-1);
+        } else if (key === "ArrowRight") {
+          event.preventDefault();
+          stepSelectedSeedLane(1);
+        } else if (isSpace) {
+          event.preventDefault();
+          if (!seedRunning) {
+            startSeedToss();
+          } else {
+            tossSeedLane(SEED_LANES[selectedSeedLaneIdx]);
+          }
+        }
+        return;
+      }
+
+      if (activeMiniGame === "cookie") {
+        if (isSpace && !gameRunning) {
+          event.preventDefault();
+          startCookieRush();
+        }
+        return;
+      }
+
+      if (activeMiniGame === "berry") {
+        if (isSpace && !berryRunning) {
+          event.preventDefault();
+          startBerryPop();
+        }
+        return;
+      }
+
+      if (activeMiniGame === "bubble") {
+        if (isSpace && !bubbleRunning) {
+          event.preventDefault();
+          startBubblePop();
+        }
+        return;
+      }
+
+      if (activeMiniGame === "melody") {
+        if (isSpace && !melodyRunning) {
+          event.preventDefault();
+          startMelodyEcho();
+        }
+      }
+    }
+
+    window.addEventListener("keydown", handleGlobalKeyDown);
+
+    // ==========================================
+    // GAME 1: 15-SECOND COOKIE TAP RUSH
+    // ==========================================
+    const GAME_DURATION_SEC = 15;
+    const GAME_TREATS = ["🍪", "🍓", "🌻", "💖"];
+    let gameRunning = false;
+    let gameScore = 0;
+    let gameTimeLeft = GAME_DURATION_SEC;
+    let gameTickId = null;
+    let gameSpawnId = null;
+    let activeHoleIdx = -1;
+
+    function initCookieGameGrid() {
+      const grid = document.getElementById("cookie-game-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.dataset.idx = String(i);
+        cell.onclick = () => handleCookieHoleTap(i);
+        cell.className = "squish h-20 rounded-2xl bg-amber-50/90 border-2 border-dashed border-amber-200 flex items-center justify-center text-3xl transition select-none";
+        cell.textContent = "·";
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderGameHoles(activeIdx, treatEmoji = "🍪") {
+      const cells = document.querySelectorAll("#cookie-game-grid button");
+      cells.forEach((cell, idx) => {
+        if (idx === activeIdx) {
+          cell.className = "squish h-20 rounded-2xl bg-gradient-to-br from-amber-100 to-rose-100 border-2 border-rose-400 shadow-sm flex items-center justify-center text-4xl treat-pop cursor-pointer select-none";
+          cell.textContent = treatEmoji;
+        } else {
+          cell.className = "squish h-20 rounded-2xl bg-amber-50/80 border-2 border-dashed border-amber-200 flex items-center justify-center text-2xl text-amber-300 transition select-none";
+          cell.textContent = "·";
+        }
+      });
+    }
+
+    function spawnGameTreat() {
+      if (!gameRunning) return;
+      let nextIdx = Math.floor(Math.random() * 9);
+      if (nextIdx === activeHoleIdx) {
+        nextIdx = (nextIdx + 1) % 9;
+      }
+      activeHoleIdx = nextIdx;
+      const emoji = GAME_TREATS[Math.floor(Math.random() * GAME_TREATS.length)];
+      renderGameHoles(activeHoleIdx, emoji);
+    }
+
+    function handleCookieHoleTap(idx) {
+      if (!gameRunning || idx !== activeHoleIdx) return;
+      gameScore++;
+      document.getElementById("game-score").textContent = gameScore;
+      activeHoleIdx = -1;
+      renderGameHoles(-1);
+      playGentleChime([783.99, 1046.5]);
+      spawnGameTreat();
+    }
+
+    function finishCookieRush() {
+      gameRunning = false;
+      activeHoleIdx = -1;
+      if (gameTickId !== null) {
+        clearInterval(gameTickId);
+        gameTickId = null;
+      }
+      if (gameSpawnId !== null) {
+        clearInterval(gameSpawnId);
+        gameSpawnId = null;
+      }
+
+      renderGameHoles(-1);
+      document.getElementById("game-timer").textContent = "0.0s";
+      document.getElementById("game-start-btn").disabled = false;
+      document.getElementById("game-start-btn").textContent = "Play Again! 🔄";
+
+      const isNewBest = gameScore > bestCookieScore;
+      if (isNewBest) {
+        bestCookieScore = gameScore;
+      }
+
+      if (gameScore > 0) {
+        treats += gameScore;
+        unlockSticker("🍪");
+        triggerHamsterBlush();
+      }
+
+      playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+      triggerConfetti(55);
+
+      syncCountersUI();
+      saveProgress();
+
+      const statusEl = document.getElementById("game-status-msg");
+      if (gameScore === 0) {
+        statusEl.textContent = "Time’s up! Give it another whirl—tap the glowing treat tiles quickly! 🐹✨";
+      } else if (isNewBest) {
+        statusEl.textContent = `New Best: ${gameScore} treats! Added +${gameScore} to Treats Sent! 🏆🍪`;
+      } else {
+        statusEl.textContent = `Nice rush! Caught ${gameScore} treat${gameScore === 1 ? "" : "s"} and added them to your jar! 🍪💖`;
+      }
+
+      showGameSurprise("cookie", `Score: ${gameScore}`);
+    }
+
+    function startCookieRush() {
+      if (gameRunning) return;
+      gameRunning = true;
+      gameScore = 0;
+      gameTimeLeft = GAME_DURATION_SEC;
+
+      document.getElementById("game-score").textContent = "0";
+      document.getElementById("game-timer").textContent = `${gameTimeLeft.toFixed(1)}s`;
+      document.getElementById("game-start-btn").disabled = true;
+      document.getElementById("game-start-btn").textContent = "Rushing...";
+      document.getElementById("game-status-msg").textContent = "Go, go, go! Tap the popping treats! ⚡🍪";
+
+      playGentleChime([659.25, 880.0]);
+      spawnGameTreat();
+
+      gameSpawnId = setInterval(() => {
+        if (gameRunning) {
+          spawnGameTreat();
+        }
+      }, 760);
+
+      const startedAt = Date.now();
+      gameTickId = setInterval(() => {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, GAME_DURATION_SEC - elapsedSec);
+        document.getElementById("game-timer").textContent = `${remaining.toFixed(1)}s`;
+
+        if (remaining <= 0) {
+          finishCookieRush();
+        }
+      }, 100);
+    }
+
+    // ==========================================
+    // GAME 2: COZY TREAT MEMORY MATCH
+    // ==========================================
+    const MATCH_SYMBOLS = ["🍪", "🍓", "🌻", "💖", "🐹", "⭐"];
+    let matchDeck = [];
+    let flippedIndices = [];
+    let matchedSet = new Set();
+    let matchMoves = 0;
+    let matchLock = false;
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function resetMatchGame() {
+      matchDeck = shuffleArray([...MATCH_SYMBOLS, ...MATCH_SYMBOLS]);
+      flippedIndices = [];
+      matchedSet = new Set();
+      matchMoves = 0;
+      matchLock = false;
+      document.getElementById("match-moves").textContent = "0";
+      document.getElementById("match-pairs").textContent = "0";
+      document.getElementById("match-status-msg").textContent = "Tap any card to flip and find matching sweet treats! 🃏💖";
+      renderMatchBoard();
+    }
+
+    function renderMatchBoard() {
+      const board = document.getElementById("match-board");
+      board.innerHTML = "";
+      matchDeck.forEach((symbol, idx) => {
+        const isRevealed = flippedIndices.includes(idx) || matchedSet.has(idx);
+        const isMatched = matchedSet.has(idx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => handleMatchCardTap(idx);
+        btn.className = isMatched
+          ? "h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-3xl flex items-center justify-center shadow-xs transition select-none"
+          : isRevealed
+          ? "squish h-16 rounded-2xl bg-rose-100 border-2 border-rose-300 text-3xl flex items-center justify-center treat-pop transition select-none"
+          : "squish h-16 rounded-2xl bg-white hover:bg-pink-50 border-2 border-pink-200 text-lg font-bold text-pink-400 flex items-center justify-center transition select-none";
+        btn.textContent = isRevealed ? symbol : "✿";
+        board.appendChild(btn);
+      });
+    }
+
+    function handleMatchCardTap(idx) {
+      if (matchLock || flippedIndices.includes(idx) || matchedSet.has(idx)) return;
+
+      flippedIndices.push(idx);
+      renderMatchBoard();
+      playGentleChime([659.25]);
+
+      if (flippedIndices.length === 2) {
+        matchMoves++;
+        document.getElementById("match-moves").textContent = matchMoves;
+        const [firstIdx, secondIdx] = flippedIndices;
+
+        if (matchDeck[firstIdx] === matchDeck[secondIdx]) {
+          matchedSet.add(firstIdx);
+          matchedSet.add(secondIdx);
+          flippedIndices = [];
+          document.getElementById("match-pairs").textContent = matchedSet.size / 2;
+          playGentleChime([783.99, 1046.5]);
+
+          if (matchedSet.size === matchDeck.length) {
+            treats += 4;
+            unlockSticker("🍓");
+            triggerHamsterBlush();
+            if (bestMatchMoves === null || matchMoves < bestMatchMoves) {
+              bestMatchMoves = matchMoves;
+            }
+            syncCountersUI();
+            saveProgress();
+            document.getElementById("match-status-msg").textContent =
+              `All 6 pairs matched in ${matchMoves} moves! Earned +4 treats! 🎉🍓`;
+            playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+            triggerConfetti(70);
+            showGameSurprise("match", `Cleared in ${matchMoves} moves`);
+          } else {
+            document.getElementById("match-status-msg").textContent =
+              `Sweet pair found! (${matchedSet.size / 2}/6 pairs matched) ✨`;
+          }
+          renderMatchBoard();
+        } else {
+          matchLock = true;
+          document.getElementById("match-status-msg").textContent = "Not a match—peek again!";
+          setTimeout(() => {
+            flippedIndices = [];
+            matchLock = false;
+            renderMatchBoard();
+          }, 650);
+        }
+      }
+    }
+
+    // ==========================================
+    // GAME 3: SUNFLOWER SEED TOSS
+    // ==========================================
+    const SEED_DURATION_SEC = 12;
+    const SEED_LANES = ["Left", "Center", "Right"];
+    let seedRunning = false;
+    let seedScore = 0;
+    let seedMarkerPos = 15;
+    let seedDir = 1;
+    let selectedSeedLaneIdx = 1;
+    let seedLoopId = null;
+    let seedTickId = null;
+
+    function renderSeedLaneSelectionUI() {
+      const btnIds = ["seed-btn-left", "seed-btn-center", "seed-btn-right"];
+      btnIds.forEach((id, idx) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const selected = idx === selectedSeedLaneIdx;
+        if (idx === 1) {
+          btn.className = selected
+            ? "squish py-2 rounded-xl bg-amber-400 ring-2 ring-rose-500 text-stone-900 text-xs font-bold transition"
+            : "squish py-2 rounded-xl bg-amber-300 hover:bg-amber-400 text-stone-900 text-xs font-bold transition";
+        } else {
+          btn.className = selected
+            ? "squish py-2 rounded-xl bg-amber-300 ring-2 ring-rose-500 text-stone-900 text-xs font-bold transition"
+            : "squish py-2 rounded-xl bg-amber-200 hover:bg-amber-300 text-stone-800 text-xs font-bold transition";
+        }
+      });
+    }
+
+    function stepSelectedSeedLane(delta) {
+      selectedSeedLaneIdx = Math.max(0, Math.min(2, selectedSeedLaneIdx + delta));
+      renderSeedLaneSelectionUI();
+      if (seedRunning) {
+        document.getElementById("seed-status-msg").textContent =
+          `Aiming ${SEED_LANES[selectedSeedLaneIdx]}—press Space to toss! 🎯`;
+      }
+    }
+
+    function selectAndTossSeedLane(laneName) {
+      const idx = SEED_LANES.indexOf(laneName);
+      if (idx !== -1) {
+        selectedSeedLaneIdx = idx;
+        renderSeedLaneSelectionUI();
+      }
+      tossSeedLane(laneName);
+    }
+
+    function updateSeedMarkerUI() {
+      const marker = document.getElementById("seed-marker");
+      if (marker) {
+        marker.style.left = `${seedMarkerPos}%`;
+      }
+    }
+
+    function tossSeedLane(laneName) {
+      if (!seedRunning) return;
+      const inSweetSpot = seedMarkerPos >= 34 && seedMarkerPos <= 66;
+      const statusEl = document.getElementById("seed-status-msg");
+
+      if (inSweetSpot) {
+        const bonus = laneName === "Center" ? 2 : 1;
+        seedScore += bonus;
+        document.getElementById("seed-score").textContent = seedScore;
+        playGentleChime([783.99, 1046.5]);
+        statusEl.textContent = `${laneName} toss bullseye! +${bonus} seed${bonus > 1 ? "s" : ""}! 🌻✨`;
+      } else {
+        playGentleChime([392.0]);
+        statusEl.textContent = `${laneName} toss missed the golden zone—aim for the middle bar! 🌻`;
+      }
+    }
+
+    function finishSeedToss() {
+      seedRunning = false;
+      if (seedLoopId !== null) {
+        clearInterval(seedLoopId);
+        seedLoopId = null;
+      }
+      if (seedTickId !== null) {
+        clearInterval(seedTickId);
+        seedTickId = null;
+      }
+
+      document.getElementById("seed-timer").textContent = "0.0s";
+      document.getElementById("seed-start-btn").disabled = false;
+      document.getElementById("seed-start-btn").textContent = "Toss Again! 🔄";
+
+      const isNewBest = seedScore > bestSeedScore;
+      if (isNewBest) {
+        bestSeedScore = seedScore;
+      }
+      if (seedScore > 0) {
+        treats += seedScore;
+        unlockSticker("⭐");
+        triggerHamsterBlush();
+      }
+
+      playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+      triggerConfetti(50);
+
+      syncCountersUI();
+      saveProgress();
+
+      const statusEl = document.getElementById("seed-status-msg");
+      if (seedScore === 0) {
+        statusEl.textContent = "Time’s up! Try pressing Space right as the pink marker crosses the middle! 🌻";
+      } else if (isNewBest) {
+        statusEl.textContent = `New Seed Best: ${seedScore}! Added +${seedScore} to Treats Sent! 🏆🌻`;
+      } else {
+        statusEl.textContent = `Great aiming! Scored ${seedScore} seed${seedScore === 1 ? "" : "s"} for your jar! 🌻💖`;
+      }
+
+      showGameSurprise("seed", `Seeds Scored: ${seedScore}`);
+    }
+
+    function startSeedToss() {
+      if (seedRunning) return;
+      seedRunning = true;
+      seedScore = 0;
+      seedMarkerPos = 15;
+      seedDir = 1;
+      renderSeedLaneSelectionUI();
+
+      document.getElementById("seed-score").textContent = "0";
+      document.getElementById("seed-timer").textContent = `${SEED_DURATION_SEC.toFixed(1)}s`;
+      document.getElementById("seed-start-btn").disabled = true;
+      document.getElementById("seed-start-btn").textContent = "Aiming...";
+      document.getElementById("seed-status-msg").textContent = "Use ← / → to pick lane and press Space in the golden zone! 🎯";
+
+      playGentleChime([659.25, 880.0]);
+      updateSeedMarkerUI();
+
+      seedLoopId = setInterval(() => {
+        if (!seedRunning) return;
+        seedMarkerPos += seedDir * 3.4;
+        if (seedMarkerPos >= 92) {
+          seedMarkerPos = 92;
+          seedDir = -1;
+        } else if (seedMarkerPos <= 8) {
+          seedMarkerPos = 8;
+          seedDir = 1;
+        }
+        updateSeedMarkerUI();
+      }, 45);
+
+      const startedAt = Date.now();
+      seedTickId = setInterval(() => {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, SEED_DURATION_SEC - elapsedSec);
+        document.getElementById("seed-timer").textContent = `${remaining.toFixed(1)}s`;
+        if (remaining <= 0) {
+          finishSeedToss();
+        }
+      }, 100);
+    }
+
+    // ==========================================
+    // GAME 4: HAMSTER HEART CATCH
+    // ==========================================
+    const CATCH_DURATION_SEC = 15;
+    let catchRunning = false;
+    let catchScore = 0;
+    let catchHamsterLane = 1;
+    let topRowItems = [null, null, null];
+    let midRowItems = [null, null, null];
+    let catchStepId = null;
+    let catchTickId = null;
+
+    function moveCatchHamster(laneIdx) {
+      if (laneIdx < 0 || laneIdx > 2) return;
+      catchHamsterLane = laneIdx;
+      renderCatchArena();
+    }
+
+    function renderCatchArena() {
+      const topCells = document.querySelectorAll("#catch-lane-top > div");
+      const midCells = document.querySelectorAll("#catch-lane-mid > div");
+      const hamCells = document.querySelectorAll("#catch-lane-hamster > div");
+
+      for (let i = 0; i < 3; i++) {
+        topCells[i].textContent = topRowItems[i] ? topRowItems[i].emoji : "";
+        midCells[i].textContent = midRowItems[i] ? midRowItems[i].emoji : "";
+        hamCells[i].textContent = catchHamsterLane === i ? "🐹" : "";
+      }
+    }
+
+    function stepCatchBoard() {
+      if (!catchRunning) return;
+
+      for (let lane = 0; lane < 3; lane++) {
+        const item = midRowItems[lane];
+        if (item && lane === catchHamsterLane) {
+          if (item.isHazard) {
+            catchScore = Math.max(0, catchScore - 1);
+            document.getElementById("catch-score").textContent = catchScore;
+            document.getElementById("catch-status-msg").textContent = "Bonk! Dodged too late on a cloud ☁️ (-1)";
+            playGentleChime([329.63, 293.66]);
+          } else {
+            catchScore++;
+            document.getElementById("catch-score").textContent = catchScore;
+            document.getElementById("catch-status-msg").textContent = `Caught ${item.emoji}! Keep hopping! 💖`;
+            playGentleChime([783.99, 1046.5]);
+          }
+        }
+      }
+
+      midRowItems = topRowItems.slice();
+
+      const nextItems = [null, null, null];
+      if (Math.random() < 0.85) {
+        const spawnLane = Math.floor(Math.random() * 3);
+        const isHazard = Math.random() < 0.25;
+        const goodPool = ["💖", "🍓", "🍪"];
+        nextItems[spawnLane] = {
+          emoji: isHazard ? "☁️" : goodPool[Math.floor(Math.random() * goodPool.length)],
+          isHazard
+        };
+      }
+      topRowItems = nextItems;
+      renderCatchArena();
+    }
+
+    function finishHeartCatch() {
+      catchRunning = false;
+      if (catchStepId !== null) {
+        clearInterval(catchStepId);
+        catchStepId = null;
+      }
+      if (catchTickId !== null) {
+        clearInterval(catchTickId);
+        catchTickId = null;
+      }
+
+      topRowItems = [null, null, null];
+      midRowItems = [null, null, null];
+      renderCatchArena();
+
+      document.getElementById("catch-timer").textContent = "0.0s";
+      document.getElementById("catch-start-btn").disabled = false;
+      document.getElementById("catch-start-btn").textContent = "Catch Again! 🔄";
+
+      const isNewBest = catchScore > bestCatchScore;
+      if (isNewBest) {
+        bestCatchScore = catchScore;
+      }
+
+      if (catchScore > 0) {
+        treats += catchScore;
+        unlockSticker("🤗");
+        triggerHamsterBlush();
+      }
+
+      playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+      triggerConfetti(55);
+
+      syncCountersUI();
+      saveProgress();
+
+      const statusEl = document.getElementById("catch-status-msg");
+      if (catchScore === 0) {
+        statusEl.textContent = "Time’s up! Hop into the lanes under falling hearts & treats next round! 💖";
+      } else if (isNewBest) {
+        statusEl.textContent = `New Catch Best: ${catchScore}! Added +${catchScore} to Treats Sent! 🏆💖`;
+      } else {
+        statusEl.textContent = `Awesome reflexes! Caught ${catchScore} heart${catchScore === 1 ? "" : "s"} & treats! 💖🐹`;
+      }
+
+      showGameSurprise("catch", `Hearts & Treats Caught: ${catchScore}`);
+    }
+
+    function startHeartCatch() {
+      if (catchRunning) return;
+      catchRunning = true;
+      catchScore = 0;
+      catchHamsterLane = 1;
+      topRowItems = [null, null, null];
+      midRowItems = [null, null, null];
+
+      document.getElementById("catch-score").textContent = "0";
+      document.getElementById("catch-timer").textContent = `${CATCH_DURATION_SEC.toFixed(1)}s`;
+      document.getElementById("catch-start-btn").disabled = true;
+      document.getElementById("catch-start-btn").textContent = "Catching...";
+      document.getElementById("catch-status-msg").textContent = "Use ← / → keys (or lane buttons) to catch falling treats! 💖";
+
+      playGentleChime([659.25, 880.0]);
+      renderCatchArena();
+
+      catchStepId = setInterval(() => {
+        if (catchRunning) {
+          stepCatchBoard();
+        }
+      }, 650);
+
+      const startedAt = Date.now();
+      catchTickId = setInterval(() => {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, CATCH_DURATION_SEC - elapsedSec);
+        document.getElementById("catch-timer").textContent = `${remaining.toFixed(1)}s`;
+        if (remaining <= 0) {
+          finishHeartCatch();
+        }
+      }, 100);
+    }
+
+    // ==========================================
+    // GAME 5: FLUFFY CLOUD HOP
+    // ==========================================
+    const CLOUD_DURATION_SEC = 15;
+    let cloudRunning = false;
+    let cloudScore = 0;
+    let cloudHamsterLane = 1;
+    let cloudRow2 = [null, null, null];
+    let cloudRow1 = [null, null, null];
+    let cloudStepId = null;
+    let cloudTickId = null;
+
+    function moveCloudHamster(laneIdx) {
+      if (laneIdx < 0 || laneIdx > 2) return;
+      cloudHamsterLane = laneIdx;
+      renderCloudArena();
+    }
+
+    function renderCloudArena() {
+      const r2 = document.querySelectorAll("#cloud-row-2 > div");
+      const r1 = document.querySelectorAll("#cloud-row-1 > div");
+      const r0 = document.querySelectorAll("#cloud-row-0 > div");
+
+      for (let i = 0; i < 3; i++) {
+        r2[i].textContent = cloudRow2[i] ? cloudRow2[i].emoji : "";
+        r1[i].textContent = cloudRow1[i] ? cloudRow1[i].emoji : "";
+        r0[i].textContent = cloudHamsterLane === i ? "🐹" : "☁️";
+      }
+    }
+
+    function stepCloudBoard() {
+      if (!cloudRunning) return;
+
+      const landedItem = cloudRow1[cloudHamsterLane];
+      if (landedItem) {
+        if (landedItem.isStorm) {
+          cloudScore = Math.max(0, cloudScore - 1);
+          document.getElementById("cloud-score").textContent = cloudScore;
+          document.getElementById("cloud-status-msg").textContent = "Zap! Bumped into a storm cloud ⛈️ (-1)";
+          playGentleChime([311.13, 277.18]);
+        } else {
+          const pts = landedItem.isStar ? 2 : 1;
+          cloudScore += pts;
+          document.getElementById("cloud-score").textContent = cloudScore;
+          document.getElementById("cloud-status-msg").textContent = `Hopped onto ${landedItem.emoji}! +${pts} sky hop${pts > 1 ? "s" : ""}! ☁️✨`;
+          playGentleChime([783.99, 1046.5]);
+        }
+      }
+
+      cloudRow1 = cloudRow2.slice();
+
+      const nextRow = [null, null, null];
+      const goodLane = Math.floor(Math.random() * 3);
+      nextRow[goodLane] = Math.random() < 0.3
+        ? { emoji: "⭐", isStorm: false, isStar: true }
+        : { emoji: "☁️", isStorm: false, isStar: false };
+
+      if (Math.random() < 0.45) {
+        const stormLane = (goodLane + 1 + Math.floor(Math.random() * 2)) % 3;
+        nextRow[stormLane] = { emoji: "⛈️", isStorm: true, isStar: false };
+      }
+
+      cloudRow2 = nextRow;
+      renderCloudArena();
+    }
+
+    function finishCloudHop() {
+      cloudRunning = false;
+      if (cloudStepId !== null) {
+        clearInterval(cloudStepId);
+        cloudStepId = null;
+      }
+      if (cloudTickId !== null) {
+        clearInterval(cloudTickId);
+        cloudTickId = null;
+      }
+
+      cloudRow2 = [null, null, null];
+      cloudRow1 = [null, null, null];
+      renderCloudArena();
+
+      document.getElementById("cloud-timer").textContent = "0.0s";
+      document.getElementById("cloud-start-btn").disabled = false;
+      document.getElementById("cloud-start-btn").textContent = "Hop Again! 🔄";
+
+      const isNewBest = cloudScore > bestCloudScore;
+      if (isNewBest) {
+        bestCloudScore = cloudScore;
+      }
+      if (cloudScore > 0) {
+        treats += cloudScore;
+        unlockSticker("🌈");
+        triggerHamsterBlush();
+      }
+
+      playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+      triggerConfetti(55);
+
+      syncCountersUI();
+      saveProgress();
+
+      const statusEl = document.getElementById("cloud-status-msg");
+      if (cloudScore === 0) {
+        statusEl.textContent = "Time’s up! Hop onto ☁️ and ⭐ platforms while dodging ⛈️! ☁️";
+      } else if (isNewBest) {
+        statusEl.textContent = `New Sky Best: ${cloudScore}! Added +${cloudScore} to Treats Sent! 🏆☁️`;
+      } else {
+        statusEl.textContent = `Soaring high! Scored ${cloudScore} cloud hop${cloudScore === 1 ? "" : "s"}! ☁️💖`;
+      }
+
+      showGameSurprise("cloud", `Cloud Hops: ${cloudScore}`);
+    }
+
+    function startCloudHop() {
+      if (cloudRunning) return;
+      cloudRunning = true;
+      cloudScore = 0;
+      cloudHamsterLane = 1;
+      cloudRow2 = [null, { emoji: "☁️", isStorm: false, isStar: false }, null];
+      cloudRow1 = [null, null, null];
+
+      document.getElementById("cloud-score").textContent = "0";
+      document.getElementById("cloud-timer").textContent = `${CLOUD_DURATION_SEC.toFixed(1)}s`;
+      document.getElementById("cloud-start-btn").disabled = true;
+      document.getElementById("cloud-start-btn").textContent = "Hopping...";
+      document.getElementById("cloud-status-msg").textContent = "Use ← / → to hop onto ☁️ and ⭐ clouds! Avoid ⛈️!";
+
+      playGentleChime([659.25, 880.0]);
+      renderCloudArena();
+
+      cloudStepId = setInterval(() => {
+        if (cloudRunning) {
+          stepCloudBoard();
+        }
+      }, 620);
+
+      const startedAt = Date.now();
+      cloudTickId = setInterval(() => {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, CLOUD_DURATION_SEC - elapsedSec);
+        document.getElementById("cloud-timer").textContent = `${remaining.toFixed(1)}s`;
+        if (remaining <= 0) {
+          finishCloudHop();
+        }
+      }, 100);
+    }
+
+    // ==========================================
+    // GAME 6: SWEET MELODY ECHO
+    // ==========================================
+    const MELODY_PAD_FREQS = [523.25, 659.25, 783.99, 1046.5];
+    const MELODY_MAX_ROUNDS = 4;
+    let melodyRunning = false;
+    let melodyAcceptingInput = false;
+    let melodySequence = [];
+    let melodyPlayerIdx = 0;
+    let melodyRound = 1;
+    let melodyStreak = 0;
+    let melodyPlaybackTimer = null;
+
+    function flashMelodyPad(padIdx) {
+      const pad = document.getElementById(`melody-pad-${padIdx}`);
+      if (!pad) return;
+      playGentleChime([MELODY_PAD_FREQS[padIdx]]);
+      pad.classList.add("ring-4", "ring-stone-800", "scale-105");
+      setTimeout(() => {
+        pad.classList.remove("ring-4", "ring-stone-800", "scale-105");
+      }, 280);
+    }
+
+    function playMelodyRoundSequence() {
+      melodyAcceptingInput = false;
+      melodyPlayerIdx = 0;
+      document.getElementById("melody-round").textContent = melodyRound;
+      document.getElementById("melody-status-msg").textContent =
+        `Listen to Round ${melodyRound}/${MELODY_MAX_ROUNDS}... 🎵`;
+
+      let step = 0;
+      melodyPlaybackTimer = setInterval(() => {
+        if (!melodyRunning) {
+          clearInterval(melodyPlaybackTimer);
+          melodyPlaybackTimer = null;
+          return;
+        }
+        if (step < melodySequence.length) {
+          flashMelodyPad(melodySequence[step]);
+          step++;
+        } else {
+          clearInterval(melodyPlaybackTimer);
+          melodyPlaybackTimer = null;
+          melodyAcceptingInput = true;
+          document.getElementById("melody-status-msg").textContent =
+            `Your turn! Repeat the ${melodySequence.length}-note tune! 🍓🍋🫐🍇`;
+        }
+      }, 520);
+    }
+
+    function abortMelodyEcho() {
+      melodyRunning = false;
+      melodyAcceptingInput = false;
+      if (melodyPlaybackTimer !== null) {
+        clearInterval(melodyPlaybackTimer);
+        melodyPlaybackTimer = null;
+      }
+      document.getElementById("melody-start-btn").disabled = false;
+      document.getElementById("melody-start-btn").textContent = "Start Melody!";
+    }
+
+    function finishMelodyEcho(completedAll) {
+      melodyRunning = false;
+      melodyAcceptingInput = false;
+      if (melodyPlaybackTimer !== null) {
+        clearInterval(melodyPlaybackTimer);
+        melodyPlaybackTimer = null;
+      }
+
+      document.getElementById("melody-start-btn").disabled = false;
+      document.getElementById("melody-start-btn").textContent = "Play Melody Again! 🔄";
+
+      if (melodyStreak > bestMelodyScore) {
+        bestMelodyScore = melodyStreak;
+      }
+
+      if (completedAll) {
+        treats += 5;
+        unlockSticker("🐹");
+        triggerHamsterBlush();
+        playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+        triggerConfetti(65);
+        document.getElementById("melody-status-msg").textContent =
+          `Bravo! Completed all 4 melody rounds (+5 Treats)! 🎶💖`;
+      } else {
+        playGentleChime([392.0, 329.63]);
+        document.getElementById("melody-status-msg").textContent =
+          `Almost! You echoed ${melodyStreak} round${melodyStreak === 1 ? "" : "s"}—try again anytime! 🎵`;
+      }
+
+      syncCountersUI();
+      saveProgress();
+      showGameSurprise("melody", completedAll ? "All 4 Rounds Cleared!" : `Rounds Cleared: ${melodyStreak}/4`);
+    }
+
+    function handleMelodyPadTap(padIdx) {
+      flashMelodyPad(padIdx);
+      if (!melodyRunning || !melodyAcceptingInput) return;
+
+      const expected = melodySequence[melodyPlayerIdx];
+      if (padIdx === expected) {
+        melodyPlayerIdx++;
+        if (melodyPlayerIdx >= melodySequence.length) {
+          melodyAcceptingInput = false;
+          melodyStreak = melodyRound;
+          document.getElementById("melody-score").textContent = melodyStreak;
+
+          if (melodyRound >= MELODY_MAX_ROUNDS) {
+            finishMelodyEcho(true);
+          } else {
+            melodyRound++;
+            melodySequence.push(Math.floor(Math.random() * 4));
+            document.getElementById("melody-status-msg").textContent = "Sweet harmony! Next round coming up... ✨";
+            setTimeout(() => {
+              if (melodyRunning) playMelodyRoundSequence();
+            }, 700);
+          }
+        }
+      } else {
+        finishMelodyEcho(false);
+      }
+    }
+
+    function startMelodyEcho() {
+      if (melodyRunning) return;
+      melodyRunning = true;
+      melodyRound = 1;
+      melodyStreak = 0;
+      melodySequence = [
+        Math.floor(Math.random() * 4),
+        Math.floor(Math.random() * 4)
+      ];
+
+      document.getElementById("melody-round").textContent = "1";
+      document.getElementById("melody-score").textContent = "0";
+      document.getElementById("melody-start-btn").disabled = true;
+      document.getElementById("melody-start-btn").textContent = "Playing...";
+
+      setTimeout(() => {
+        if (melodyRunning) playMelodyRoundSequence();
+      }, 300);
+    }
+
+    // ==========================================
+    // GAME 7: BERRY POP GARDEN
+    // ==========================================
+    const BERRY_DURATION_SEC = 12;
+    const SWEET_BERRIES = ["🍓", "🍋", "🫐"];
+    let berryRunning = false;
+    let berryScore = 0;
+    let berryTickId = null;
+    let berrySpawnId = null;
+    let berryCellsState = Array(9).fill(null);
+
+    function initBerryGameGrid() {
+      const grid = document.getElementById("berry-game-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.dataset.idx = String(i);
+        cell.onclick = () => handleBerryCellTap(i);
+        cell.className = "squish h-20 rounded-2xl bg-rose-50/90 border-2 border-dashed border-rose-200 flex items-center justify-center text-3xl transition select-none";
+        cell.textContent = "·";
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderBerryBoard() {
+      const cells = document.querySelectorAll("#berry-game-grid button");
+      cells.forEach((cell, idx) => {
+        const item = berryCellsState[idx];
+        if (item) {
+          cell.className = item.isThorn
+            ? "squish h-20 rounded-2xl bg-stone-100 border-2 border-stone-400 shadow-xs flex items-center justify-center text-4xl treat-pop cursor-pointer select-none"
+            : "squish h-20 rounded-2xl bg-gradient-to-br from-rose-100 to-amber-100 border-2 border-rose-300 shadow-xs flex items-center justify-center text-4xl treat-pop cursor-pointer select-none";
+          cell.textContent = item.emoji;
+        } else {
+          cell.className = "squish h-20 rounded-2xl bg-rose-50/80 border-2 border-dashed border-rose-200 flex items-center justify-center text-2xl text-rose-200 transition select-none";
+          cell.textContent = "·";
+        }
+      });
+    }
+
+    function spawnBerryPattern() {
+      if (!berryRunning) return;
+      berryCellsState = Array(9).fill(null);
+
+      const firstIdx = Math.floor(Math.random() * 9);
+      berryCellsState[firstIdx] = {
+        emoji: SWEET_BERRIES[Math.floor(Math.random() * SWEET_BERRIES.length)],
+        isThorn: false
+      };
+
+      const secondIdx = (firstIdx + 2 + Math.floor(Math.random() * 5)) % 9;
+      berryCellsState[secondIdx] = {
+        emoji: SWEET_BERRIES[Math.floor(Math.random() * SWEET_BERRIES.length)],
+        isThorn: false
+      };
+
+      if (Math.random() < 0.55) {
+        let thornIdx = Math.floor(Math.random() * 9);
+        if (thornIdx === firstIdx || thornIdx === secondIdx) {
+          thornIdx = (thornIdx + 1) % 9;
+        }
+        berryCellsState[thornIdx] = { emoji: "🌵", isThorn: true };
+      }
+
+      renderBerryBoard();
+    }
+
+    function handleBerryCellTap(idx) {
+      if (!berryRunning) return;
+      const item = berryCellsState[idx];
+      if (!item) return;
+
+      if (item.isThorn) {
+        berryScore = Math.max(0, berryScore - 1);
+        document.getElementById("berry-score").textContent = berryScore;
+        document.getElementById("berry-status-msg").textContent = "Ouch! Pricked by a thorn 🌵 (-1)";
+        playGentleChime([329.63, 277.18]);
+      } else {
+        berryScore++;
+        document.getElementById("berry-score").textContent = berryScore;
+        document.getElementById("berry-status-msg").textContent = `Popped ${item.emoji}! Keep going! 🍓`;
+        playGentleChime([783.99, 1046.5]);
+      }
+
+      berryCellsState[idx] = null;
+      renderBerryBoard();
+    }
+
+    function finishBerryPop() {
+      berryRunning = false;
+      if (berryTickId !== null) {
+        clearInterval(berryTickId);
+        berryTickId = null;
+      }
+      if (berrySpawnId !== null) {
+        clearInterval(berrySpawnId);
+        berrySpawnId = null;
+      }
+
+      berryCellsState = Array(9).fill(null);
+      renderBerryBoard();
+
+      document.getElementById("berry-timer").textContent = "0.0s";
+      document.getElementById("berry-start-btn").disabled = false;
+      document.getElementById("berry-start-btn").textContent = "Pop Again! 🔄";
+
+      const isNewBest = berryScore > bestBerryScore;
+      if (isNewBest) {
+        bestBerryScore = berryScore;
+      }
+      if (berryScore > 0) {
+        treats += berryScore;
+        unlockSticker("🍓");
+        triggerHamsterBlush();
+      }
+
+      playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+      triggerConfetti(55);
+
+      syncCountersUI();
+      saveProgress();
+
+      const statusEl = document.getElementById("berry-status-msg");
+      if (berryScore === 0) {
+        statusEl.textContent = "Time’s up! Tap the berries and skip the thorns next round! 🍓";
+      } else if (isNewBest) {
+        statusEl.textContent = `New Berry Best: ${berryScore}! Added +${berryScore} to Treats Sent! 🏆🍓`;
+      } else {
+        statusEl.textContent = `Sweet harvest! Popped ${berryScore} berr${berryScore === 1 ? "y" : "ies"}! 🍓💖`;
+      }
+
+      showGameSurprise("berry", `Berries Popped: ${berryScore}`);
+    }
+
+    function startBerryPop() {
+      if (berryRunning) return;
+      berryRunning = true;
+      berryScore = 0;
+
+      document.getElementById("berry-score").textContent = "0";
+      document.getElementById("berry-timer").textContent = `${BERRY_DURATION_SEC.toFixed(1)}s`;
+      document.getElementById("berry-start-btn").disabled = true;
+      document.getElementById("berry-start-btn").textContent = "Popping...";
+      document.getElementById("berry-status-msg").textContent = "Tap 🍓 🍋 🫐 and avoid 🌵! 🍓";
+
+      playGentleChime([659.25, 880.0]);
+      spawnBerryPattern();
+
+      berrySpawnId = setInterval(() => {
+        if (berryRunning) {
+          spawnBerryPattern();
+        }
+      }, 780);
+
+      const startedAt = Date.now();
+      berryTickId = setInterval(() => {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, BERRY_DURATION_SEC - elapsedSec);
+        document.getElementById("berry-timer").textContent = `${remaining.toFixed(1)}s`;
+        if (remaining <= 0) {
+          finishBerryPop();
+        }
+      }, 100);
+    }
+
+    // ==========================================
+    // GAME 8: SHOOTING STAR DASH
+    // ==========================================
+    const DASH_DURATION_SEC = 12;
+    let dashRunning = false;
+    let dashScore = 0;
+    let dashHamsterLane = 1;
+    let dashTopRow = [null, null, null];
+    let dashMidRow = [null, null, null];
+    let dashStepId = null;
+    let dashTickId = null;
+
+    function moveDashHamster(laneIdx) {
+      if (laneIdx < 0 || laneIdx > 2) return;
+      dashHamsterLane = laneIdx;
+      renderDashArena();
+    }
+
+    function renderDashArena() {
+      const topCells = document.querySelectorAll("#dash-row-top > div");
+      const midCells = document.querySelectorAll("#dash-row-mid > div");
+      const hamCells = document.querySelectorAll("#dash-row-hamster > div");
+
+      for (let i = 0; i < 3; i++) {
+        topCells[i].textContent = dashTopRow[i] ? dashTopRow[i].emoji : "";
+        midCells[i].textContent = dashMidRow[i] ? dashMidRow[i].emoji : "";
+        hamCells[i].textContent = dashHamsterLane === i ? "🐹" : "";
+      }
+    }
+
+    function stepDashBoard() {
+      if (!dashRunning) return;
+
+      const hitItem = dashMidRow[dashHamsterLane];
+      if (hitItem) {
+        if (hitItem.isMeteor) {
+          dashScore = Math.max(0, dashScore - 1);
+          document.getElementById("dash-score").textContent = dashScore;
+          document.getElementById("dash-status-msg").textContent = "Whoosh! Clipped a meteor ☄️ (-1)";
+          playGentleChime([311.13, 277.18]);
+        } else {
+          const pts = hitItem.isBurst ? 2 : 1;
+          dashScore += pts;
+          document.getElementById("dash-score").textContent = dashScore;
+          document.getElementById("dash-status-msg").textContent = `Caught ${hitItem.emoji}! +${pts} star${pts > 1 ? "s" : ""}! 🌟`;
+          playGentleChime([783.99, 1046.5]);
+        }
+      }
+
+      dashMidRow = dashTopRow.slice();
+
+      const nextRow = [null, null, null];
+      const starLane = Math.floor(Math.random() * 3);
+      nextRow[starLane] = Math.random() < 0.35
+        ? { emoji: "💫", isMeteor: false, isBurst: true }
+        : { emoji: "🌟", isMeteor: false, isBurst: false };
+
+      if (Math.random() < 0.5) {
+        const meteorLane = (starLane + 1 + Math.floor(Math.random() * 2)) % 3;
+        nextRow[meteorLane] = { emoji: "☄️", isMeteor: true, isBurst: false };
+      }
+
+      dashTopRow = nextRow;
+      renderDashArena();
+    }
+
+    function finishStarDash() {
+      dashRunning = false;
+      if (dashStepId !== null) {
+        clearInterval(dashStepId);
+        dashStepId = null;
+      }
+      if (dashTickId !== null) {
+        clearInterval(dashTickId);
+        dashTickId = null;
+      }
+
+      dashTopRow = [null, null, null];
+      dashMidRow = [null, null, null];
+      renderDashArena();
+
+      document.getElementById("dash-timer").textContent = "0.0s";
+      document.getElementById("dash-start-btn").disabled = false;
+      document.getElementById("dash-start-btn").textContent = "Dash Again! 🔄";
+
+      const isNewBest = dashScore > bestDashScore;
+      if (isNewBest) {
+        bestDashScore = dashScore;
+      }
+      if (dashScore > 0) {
+        treats += dashScore;
+        unlockSticker("⭐");
+        triggerHamsterBlush();
+      }
+
+      playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+      triggerConfetti(55);
+
+      syncCountersUI();
+      saveProgress();
+
+      const statusEl = document.getElementById("dash-status-msg");
+      if (dashScore === 0) {
+        statusEl.textContent = "Time’s up! Steer into 🌟 & 💫 and dodge ☄️ meteors next round! 🌟";
+      } else if (isNewBest) {
+        statusEl.textContent = `New Star Dash Best: ${dashScore}! Added +${dashScore} to Treats Sent! 🏆🌟`;
+      } else {
+        statusEl.textContent = `Super dash! Collected ${dashScore} star${dashScore === 1 ? "" : "s"}! ⚡💖`;
+      }
+
+      showGameSurprise("dash", `Stars Collected: ${dashScore}`);
+    }
+
+    function startStarDash() {
+      if (dashRunning) return;
+      dashRunning = true;
+      dashScore = 0;
+      dashHamsterLane = 1;
+      dashTopRow = [null, null, null];
+      dashMidRow = [null, null, null];
+
+      document.getElementById("dash-score").textContent = "0";
+      document.getElementById("dash-timer").textContent = `${DASH_DURATION_SEC.toFixed(1)}s`;
+      document.getElementById("dash-start-btn").disabled = true;
+      document.getElementById("dash-start-btn").textContent = "Dashing...";
+      document.getElementById("dash-status-msg").textContent = "Use ← / → to catch 🌟 & 💫 and dodge ☄️! ⚡";
+
+      playGentleChime([659.25, 880.0]);
+      renderDashArena();
+
+      dashStepId = setInterval(() => {
+        if (dashRunning) {
+          stepDashBoard();
+        }
+      }, 560);
+
+      const startedAt = Date.now();
+      dashTickId = setInterval(() => {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, DASH_DURATION_SEC - elapsedSec);
+        document.getElementById("dash-timer").textContent = `${remaining.toFixed(1)}s`;
+        if (remaining <= 0) {
+          finishStarDash();
+        }
+      }, 100);
+    }
+
+    // ==========================================
+    // GAME 9: SOFT BUBBLE POP
+    // ==========================================
+    const BUBBLE_DURATION_SEC = 12;
+    const SWEET_BUBBLES = ["🫧", "💖", "✨"];
+    let bubbleRunning = false;
+    let bubbleScore = 0;
+    let bubbleTickId = null;
+    let bubbleSpawnId = null;
+    let bubbleCellsState = Array(9).fill(null);
+
+    function initBubbleGameGrid() {
+      const grid = document.getElementById("bubble-game-grid");
+      grid.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.dataset.idx = String(i);
+        cell.onclick = () => handleBubbleCellTap(i);
+        cell.className = "squish h-20 rounded-2xl bg-sky-50/90 border-2 border-dashed border-sky-200 flex items-center justify-center text-3xl transition select-none";
+        cell.textContent = "·";
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderBubbleBoard() {
+      const cells = document.querySelectorAll("#bubble-game-grid button");
+      cells.forEach((cell, idx) => {
+        const item = bubbleCellsState[idx];
+        if (item) {
+          cell.className = item.isPrickly
+            ? "squish h-20 rounded-2xl bg-amber-100 border-2 border-amber-400 shadow-xs flex items-center justify-center text-4xl treat-pop cursor-pointer select-none"
+            : "squish h-20 rounded-2xl bg-gradient-to-br from-sky-100 to-pink-100 border-2 border-sky-300 shadow-xs flex items-center justify-center text-4xl treat-pop cursor-pointer select-none";
+          cell.textContent = item.emoji;
+        } else {
+          cell.className = "squish h-20 rounded-2xl bg-sky-50/80 border-2 border-dashed border-sky-200 flex items-center justify-center text-2xl text-sky-200 transition select-none";
+          cell.textContent = "·";
+        }
+      });
+    }
+
+    function spawnBubblePattern() {
+      if (!bubbleRunning) return;
+      bubbleCellsState = Array(9).fill(null);
+
+      const firstIdx = Math.floor(Math.random() * 9);
+      bubbleCellsState[firstIdx] = {
+        emoji: SWEET_BUBBLES[Math.floor(Math.random() * SWEET_BUBBLES.length)],
+        isPrickly: false
+      };
+
+      const secondIdx = (firstIdx + 3 + Math.floor(Math.random() * 4)) % 9;
+      bubbleCellsState[secondIdx] = {
+        emoji: SWEET_BUBBLES[Math.floor(Math.random() * SWEET_BUBBLES.length)],
+        isPrickly: false
+      };
+
+      if (Math.random() < 0.5) {
+        let prickIdx = Math.floor(Math.random() * 9);
+        if (prickIdx === firstIdx || prickIdx === secondIdx) {
+          prickIdx = (prickIdx + 1) % 9;
+        }
+        bubbleCellsState[prickIdx] = { emoji: "🦔", isPrickly: true };
+      }
+
+      renderBubbleBoard();
+    }
+
+    function handleBubbleCellTap(idx) {
+      if (!bubbleRunning) return;
+      const item = bubbleCellsState[idx];
+      if (!item) return;
+
+      if (item.isPrickly) {
+        bubbleScore = Math.max(0, bubbleScore - 1);
+        document.getElementById("bubble-score").textContent = bubbleScore;
+        document.getElementById("bubble-status-msg").textContent = "Poke! Tapped a spiky buddy 🦔 (-1)";
+        playGentleChime([329.63, 277.18]);
+      } else {
+        bubbleScore++;
+        document.getElementById("bubble-score").textContent = bubbleScore;
+        document.getElementById("bubble-status-msg").textContent = `Popped ${item.emoji}! Keep popping! 🫧`;
+        playGentleChime([783.99, 1046.5]);
+      }
+
+      bubbleCellsState[idx] = null;
+      renderBubbleBoard();
+    }
+
+    function finishBubblePop() {
+      bubbleRunning = false;
+      if (bubbleTickId !== null) {
+        clearInterval(bubbleTickId);
+        bubbleTickId = null;
+      }
+      if (bubbleSpawnId !== null) {
+        clearInterval(bubbleSpawnId);
+        bubbleSpawnId = null;
+      }
+
+      bubbleCellsState = Array(9).fill(null);
+      renderBubbleBoard();
+
+      document.getElementById("bubble-timer").textContent = "0.0s";
+      document.getElementById("bubble-start-btn").disabled = false;
+      document.getElementById("bubble-start-btn").textContent = "Pop Again! 🔄";
+
+      const isNewBest = bubbleScore > bestBubbleScore;
+      if (isNewBest) {
+        bestBubbleScore = bubbleScore;
+      }
+      if (bubbleScore > 0) {
+        treats += bubbleScore;
+        unlockSticker("🐹");
+        triggerHamsterBlush();
+      }
+
+      playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+      triggerConfetti(55);
+
+      syncCountersUI();
+      saveProgress();
+
+      const statusEl = document.getElementById("bubble-status-msg");
+      if (bubbleScore === 0) {
+        statusEl.textContent = "Time’s up! Tap the floating bubbles and skip 🦔 next round! 🫧";
+      } else if (isNewBest) {
+        statusEl.textContent = `New Bubble Best: ${bubbleScore}! Added +${bubbleScore} to Treats Sent! 🏆🫧`;
+      } else {
+        statusEl.textContent = `So airy! Popped ${bubbleScore} bubble${bubbleScore === 1 ? "" : "s"}! 🫧💖`;
+      }
+
+      showGameSurprise("bubble", `Bubbles Popped: ${bubbleScore}`);
+    }
+
+    function startBubblePop() {
+      if (bubbleRunning) return;
+      bubbleRunning = true;
+      bubbleScore = 0;
+
+      document.getElementById("bubble-score").textContent = "0";
+      document.getElementById("bubble-timer").textContent = `${BUBBLE_DURATION_SEC.toFixed(1)}s`;
+      document.getElementById("bubble-start-btn").disabled = true;
+      document.getElementById("bubble-start-btn").textContent = "Popping...";
+      document.getElementById("bubble-status-msg").textContent = "Tap 🫧 💖 ✨ and avoid 🦔! 🫧";
+
+      playGentleChime([659.25, 880.0]);
+      spawnBubblePattern();
+
+      bubbleSpawnId = setInterval(() => {
+        if (bubbleRunning) {
+          spawnBubblePattern();
+        }
+      }, 760);
+
+      const startedAt = Date.now();
+      bubbleTickId = setInterval(() => {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, BUBBLE_DURATION_SEC - elapsedSec);
+        document.getElementById("bubble-timer").textContent = `${remaining.toFixed(1)}s`;
+        if (remaining <= 0) {
+          finishBubblePop();
+        }
+      }, 100);
+    }
+
+    // ==========================================
+    // GAME 10: LUCKY CLOVER HOP
+    // ==========================================
+    const CLOVER_DURATION_SEC = 12;
+    let cloverRunning = false;
+    let cloverScore = 0;
+    let cloverHamsterLane = 1;
+    let cloverTopRow = [null, null, null];
+    let cloverMidRow = [null, null, null];
+    let cloverStepId = null;
+    let cloverTickId = null;
+
+    function moveCloverHamster(laneIdx) {
+      if (laneIdx < 0 || laneIdx > 2) return;
+      cloverHamsterLane = laneIdx;
+      renderCloverArena();
+    }
+
+    function renderCloverArena() {
+      const topCells = document.querySelectorAll("#clover-row-top > div");
+      const midCells = document.querySelectorAll("#clover-row-mid > div");
+      const hamCells = document.querySelectorAll("#clover-row-hamster > div");
+
+      for (let i = 0; i < 3; i++) {
+        topCells[i].textContent = cloverTopRow[i] ? cloverTopRow[i].emoji : "";
+        midCells[i].textContent = cloverMidRow[i] ? cloverMidRow[i].emoji : "";
+        hamCells[i].textContent = cloverHamsterLane === i ? "🐹" : "";
+      }
+    }
+
+    function stepCloverBoard() {
+      if (!cloverRunning) return;
+
+      const hitItem = cloverMidRow[cloverHamsterLane];
+      if (hitItem) {
+        if (hitItem.isWilted) {
+          cloverScore = Math.max(0, cloverScore - 1);
+          document.getElementById("clover-score").textContent = cloverScore;
+          document.getElementById("clover-status-msg").textContent = "Oops! Stepped on a wilted petal 🥀 (-1)";
+          playGentleChime([311.13, 277.18]);
+        } else {
+          const pts = hitItem.isRibbon ? 2 : 1;
+          cloverScore += pts;
+          document.getElementById("clover-score").textContent = cloverScore;
+          document.getElementById("clover-status-msg").textContent = `Collected ${hitItem.emoji}! +${pts} luck! 🍀`;
+          playGentleChime([783.99, 1046.5]);
+        }
+      }
+
+      cloverMidRow = cloverTopRow.slice();
+
+      const nextRow = [null, null, null];
+      const luckyLane = Math.floor(Math.random() * 3);
+      nextRow[luckyLane] = Math.random() < 0.35
+        ? { emoji: "🎀", isWilted: false, isRibbon: true }
+        : { emoji: "🍀", isWilted: false, isRibbon: false };
+
+      if (Math.random() < 0.45) {
+        const wiltLane = (luckyLane + 1 + Math.floor(Math.random() * 2)) % 3;
+        nextRow[wiltLane] = { emoji: "🥀", isWilted: true, isRibbon: false };
+      }
+
+      cloverTopRow = nextRow;
+      renderCloverArena();
+    }
+
+    function finishCloverHop() {
+      cloverRunning = false;
+      if (cloverStepId !== null) {
+        clearInterval(cloverStepId);
+        cloverStepId = null;
+      }
+      if (cloverTickId !== null) {
+        clearInterval(cloverTickId);
+        cloverTickId = null;
+      }
+
+      cloverTopRow = [null, null, null];
+      cloverMidRow = [null, null, null];
+      renderCloverArena();
+
+      document.getElementById("clover-timer").textContent = "0.0s";
+      document.getElementById("clover-start-btn").disabled = false;
+      document.getElementById("clover-start-btn").textContent = "Hop Again! 🔄";
+
+      const isNewBest = cloverScore > bestCloverScore;
+      if (isNewBest) {
+        bestCloverScore = cloverScore;
+      }
+      if (cloverScore > 0) {
+        treats += cloverScore;
+        unlockSticker("🌈");
+        triggerHamsterBlush();
+      }
+
+      playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+      triggerConfetti(55);
+
+      syncCountersUI();
+      saveProgress();
+
+      const statusEl = document.getElementById("clover-status-msg");
+      if (cloverScore === 0) {
+        statusEl.textContent = "Time’s up! Hop into 🍀 & 🎀 and dodge 🥀 petals next round! 🍀";
+      } else if (isNewBest) {
+        statusEl.textContent = `New Clover Best: ${cloverScore}! Added +${cloverScore} to Treats Sent! 🏆🍀`;
+      } else {
+        statusEl.textContent = `Lucky run! Collected ${cloverScore} clover${cloverScore === 1 ? "" : "s"}! 🍀💖`;
+      }
+
+      showGameSurprise("clover", `Lucky Clovers: ${cloverScore}`);
+    }
+
+    function startCloverHop() {
+      if (cloverRunning) return;
+      cloverRunning = true;
+      cloverScore = 0;
+      cloverHamsterLane = 1;
+      cloverTopRow = [null, null, null];
+      cloverMidRow = [null, null, null];
+
+      document.getElementById("clover-score").textContent = "0";
+      document.getElementById("clover-timer").textContent = `${CLOVER_DURATION_SEC.toFixed(1)}s`;
+      document.getElementById("clover-start-btn").disabled = true;
+      document.getElementById("clover-start-btn").textContent = "Hopping...";
+      document.getElementById("clover-status-msg").textContent = "Use ← / → to gather 🍀 & 🎀 and dodge 🥀! 🍀";
+
+      playGentleChime([659.25, 880.0]);
+      renderCloverArena();
+
+      cloverStepId = setInterval(() => {
+        if (cloverRunning) {
+          stepCloverBoard();
+        }
+      }, 580);
+
+      const startedAt = Date.now();
+      cloverTickId = setInterval(() => {
+        const elapsedSec = (Date.now() - startedAt) / 1000;
+        const remaining = Math.max(0, CLOVER_DURATION_SEC - elapsedSec);
+        document.getElementById("clover-timer").textContent = `${remaining.toFixed(1)}s`;
+        if (remaining <= 0) {
+          finishCloverHop();
+        }
+      }, 100);
+    }
+
+    // ==========================================
+    // HAMSTER ACCESSORY & FLOATING BURSTS
+    // ==========================================
+    const HAT_EMOJIS = {
+      none: "",
+      hat: "🎩",
+      berry: "🍓",
+      blossom: "🌸"
+    };
+
+    function renderHamsterHatUI() {
+      document.getElementById("hamster-hat").textContent = HAT_EMOJIS[hamsterHat] || "";
+      document.querySelectorAll(".hat-btn").forEach((btn) => {
+        const active = btn.dataset.hat === hamsterHat;
+        btn.className = active
+          ? "hat-btn squish px-2.5 py-1 rounded-full text-xs font-bold bg-pink-200 text-pink-900 border border-pink-400 transition"
+          : "hat-btn squish px-2.5 py-1 rounded-full text-xs font-bold bg-white text-stone-700 border border-stone-200 transition";
+      });
+    }
+
+    function setHamsterHat(hatKey) {
+      if (!Object.prototype.hasOwnProperty.call(HAT_EMOJIS, hatKey)) return;
+      hamsterHat = hatKey;
+      renderHamsterHatUI();
+      saveProgress();
+      playGentleChime([659.25, 880.0]);
+    }
+
+    function triggerHamsterBlush() {
+      const btn = document.getElementById("hamster-btn");
+      if (!btn) return;
+      btn.classList.remove("ham-blush");
+      void btn.offsetWidth;
+      btn.classList.add("ham-blush");
+      setTimeout(() => {
+        btn.classList.remove("ham-blush");
+      }, 2300);
+    }
+
+    function spawnFloatingBurst(emojis = ["💖", "✨"], count = 6) {
+      const btn = document.getElementById("hamster-btn");
+      const rect = btn ? btn.getBoundingClientRect() : {
+        left: window.innerWidth / 2 - 40,
+        top: window.innerHeight / 2 - 40,
+        width: 80,
+        height: 80
+      };
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "floating-burst";
+        el.textContent = emojis[i % emojis.length];
+        const xPos = rect.left + rect.width * (0.2 + Math.random() * 0.6);
+        const yPos = rect.top + rect.height * (0.2 + Math.random() * 0.5);
+        const drift = ((Math.random() - 0.5) * 64).toFixed(1) + "px";
+        el.style.left = `${xPos}px`;
+        el.style.top = `${yPos}px`;
+        el.style.setProperty("--drift-x", drift);
+        document.body.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 1100);
+      }
+    }
+
+    // ==========================================
+    // SHARED AUDIO CONTEXT & MUSIC MOOD SWITCHER
+    // ==========================================
+    let audioCtx = null;
+    let bgmIntervalId = null;
+    let bgmStep = 0;
+
+    const MUSIC_MODES = {
+      lullaby: {
+        stepMs: 540,
+        durationSec: 0.78,
+        baseGain: 0.020,
+        overtoneGain: 0.005,
+        notes: [
+          523.25, 659.25, 783.99, 880.00,
+          783.99, 659.25, 587.33, 392.00,
+          523.25, 659.25, 783.99, 1046.50,
+          880.00, 783.99, 659.25, 0
+        ]
+      },
+      upbeat: {
+        stepMs: 285,
+        durationSec: 0.42,
+        baseGain: 0.024,
+        overtoneGain: 0.009,
+        notes: [
+          523.25, 659.25, 783.99, 1046.50,
+          880.00, 1046.50, 783.99, 659.25,
+          587.33, 783.99, 880.00, 1046.50,
+          987.77, 880.00, 783.99, 659.25
+        ]
+      }
+    };
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playMusicBoxNote(freq, profile) {
+      if (!freq || !musicEnabled) return;
+      try {
+        const ctx = ensureAudioContext();
+        const now = ctx.currentTime;
+        const duration = profile.durationSec;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(profile.baseGain, now + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+
+        const overtone = ctx.createOscillator();
+        const overGain = ctx.createGain();
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        overGain.gain.setValueAtTime(0.0001, now);
+        overGain.gain.exponentialRampToValueAtTime(profile.overtoneGain, now + 0.02);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.55);
+
+        overtone.connect(overGain);
+        overGain.connect(ctx.destination);
+        overtone.start(now);
+        overtone.stop(now + duration * 0.6);
+      } catch (_) {}
+    }
+
+    function startBackgroundMusicLoop() {
+      stopBackgroundMusicLoop();
+      ensureAudioContext();
+      const profile = MUSIC_MODES[musicMood] || MUSIC_MODES.lullaby;
+
+      playMusicBoxNote(profile.notes[bgmStep % profile.notes.length], profile);
+      bgmStep++;
+
+      bgmIntervalId = setInterval(() => {
+        if (!musicEnabled) return;
+        const activeProfile = MUSIC_MODES[musicMood] || MUSIC_MODES.lullaby;
+        playMusicBoxNote(activeProfile.notes[bgmStep % activeProfile.notes.length], activeProfile);
+        bgmStep++;
+      }, profile.stepMs);
+    }
+
+    function stopBackgroundMusicLoop() {
+      if (bgmIntervalId !== null) {
+        clearInterval(bgmIntervalId);
+        bgmIntervalId = null;
+      }
+    }
+
+    function toggleMusicMood() {
+      musicMood = musicMood === "lullaby" ? "upbeat" : "lullaby";
+      bgmStep = 0;
+      syncCountersUI();
+      saveProgress();
+      if (musicEnabled) {
+        startBackgroundMusicLoop();
+      } else {
+        playGentleChime(musicMood === "upbeat" ? [659.25, 1046.5] : [523.25, 392.0]);
+      }
+    }
+
+    function toggleBackgroundMusic() {
+      musicEnabled = !musicEnabled;
+      syncCountersUI();
+      saveProgress();
+      if (musicEnabled) {
+        startBackgroundMusicLoop();
+      } else {
+        stopBackgroundMusicLoop();
+      }
+    }
+
+    function toggleSoundMute() {
+      soundMuted = !soundMuted;
+      syncCountersUI();
+      saveProgress();
+      if (!soundMuted) {
+        playGentleChime([659.25, 880.0]);
+      }
+    }
+
+    function playGentleChime(notes = [523.25, 783.99]) {
+      if (soundMuted) return;
+      try {
+        const ctx = ensureAudioContext();
+        const now = ctx.currentTime;
+        notes.forEach((freq, idx) => {
+          const startAt = now + idx * 0.11;
+          const duration = 0.45;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, startAt);
+
+          gain.gain.setValueAtTime(0.0001, startAt);
+          gain.gain.exponentialRampToValueAtTime(0.06, startAt + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(startAt);
+          osc.stop(startAt + duration + 0.02);
+        });
+      } catch (_) {}
+    }
+
+    // ==========================================
+    // COPY SECRET NOTE & COMPLIMENT TO CLIPBOARD
+    // ==========================================
+    let copyResetTimeout = null;
+    let copyComplimentTimeout = null;
+
+    function setCopyButtonState(copied) {
+      const iconEl = document.getElementById("copy-secret-icon");
+      const labelEl = document.getElementById("copy-secret-label");
+      if (copied) {
+        iconEl.textContent = "✓";
+        labelEl.textContent = "Copied!";
+      } else {
+        iconEl.textContent = "📋";
+        labelEl.textContent = "Copy Secret Note";
+      }
+    }
+
+    async function writeClipboardText(textToCopy) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(textToCopy);
+          return true;
+        }
+      } catch (_) {}
+
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = textToCopy;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(tempArea);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function copySecretNote() {
+      const textToCopy = `${CONFIG.secretNote.title}\n\n${CONFIG.secretNote.message}`;
+      const didCopy = await writeClipboardText(textToCopy);
+      if (didCopy) {
+        playGentleChime([659.25, 987.77]);
+        setCopyButtonState(true);
+        clearTimeout(copyResetTimeout);
+        copyResetTimeout = setTimeout(() => {
+          setCopyButtonState(false);
+        }, 1800);
+      }
+    }
+
+    async function copyCompliment() {
+      const textToCopy = document.getElementById("compliment-display").textContent.trim();
+      const didCopy = await writeClipboardText(textToCopy);
+      if (didCopy) {
+        playGentleChime([659.25, 880.0]);
+        document.getElementById("copy-compliment-icon").textContent = "✓";
+        document.getElementById("copy-compliment-label").textContent = "Copied!";
+        clearTimeout(copyComplimentTimeout);
+        copyComplimentTimeout = setTimeout(() => {
+          document.getElementById("copy-compliment-icon").textContent = "📋";
+          document.getElementById("copy-compliment-label").textContent = "Copy Line";
+        }, 1600);
+      }
+    }
+
+    // ==========================================
+    // STICKER TRAY & SECRET LOVE NOTE UNLOCK
+    // ==========================================
+    function updateSecretNoteVault(justCompletedNow = false) {
+      const total = CONFIG.stickers.length;
+      const count = unlockedStickers.size;
+      const box = document.getElementById("secret-note-box");
+      const lockedView = document.getElementById("secret-locked-view");
+      const unlockedView = document.getElementById("secret-unlocked-view");
+      const progressEl = document.getElementById("secret-progress-text");
+
+      if (count >= total) {
+        lockedView.classList.add("hidden");
+        unlockedView.classList.remove("hidden");
+        box.className = "rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-rose-100/95 via-pink-50 to-amber-100/95 border-2 border-rose-300 text-center shadow-sm unlock-pop";
+
+        if (justCompletedNow) {
+          secretUnlocked = true;
+          playGentleChime([523.25, 659.25, 783.99, 1046.5]);
+          triggerConfetti(90);
+        }
+      } else {
+        setCopyButtonState(false);
+        lockedView.classList.remove("hidden");
+        unlockedView.classList.add("hidden");
+        box.className = "rounded-2xl p-4 sm:p-5 bg-stone-100/90 border-2 border-dashed border-stone-300 text-center transition";
+        progressEl.textContent = `Collect all ${total} stickers in the tray to unlock a hidden note (${count}/${total} unlocked).`;
+      }
+      updateMilestoneBanner();
+    }
+
+    function renderStickerTray(justCompletedNow = false) {
+      const tray = document.getElementById("sticker-tray");
+      tray.innerHTML = "";
+      CONFIG.stickers.forEach((em) => {
+        const earned = unlockedStickers.has(em);
+        const slot = document.createElement("div");
+        slot.className = earned
+          ? "w-10 h-10 rounded-2xl bg-pink-100 border-2 border-pink-300 flex items-center justify-center text-xl shadow-xs transition"
+          : "w-10 h-10 rounded-2xl bg-stone-100/80 border-2 border-dashed border-stone-300 flex items-center justify-center text-sm text-stone-400";
+        slot.textContent = earned ? em : "？";
+        tray.appendChild(slot);
+      });
+      document.getElementById("sticker-count").textContent = unlockedStickers.size;
+      updateSecretNoteVault(justCompletedNow);
+    }
+
+    function unlockSticker(em) {
+      if (CONFIG.stickers.includes(em) && !unlockedStickers.has(em)) {
+        unlockedStickers.add(em);
+        const newlyCompletedAll = unlockedStickers.size >= CONFIG.stickers.length && !secretUnlocked;
+        saveProgress();
+        renderStickerTray(newlyCompletedAll);
+      }
+    }
+
+    // ==========================================
+    // CONFETTI CELEBRATION ENGINE
+    // ==========================================
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfettiCanvas() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfettiCanvas);
+    resizeConfettiCanvas();
+
+    const PASTEL_COLORS = ["#fb7185", "#fbbf24", "#60a5fa", "#c084fc", "#34d399", "#f472b6"];
+    const SHAPES = ["rect", "circle", "heart"];
+
+    function triggerConfetti(count = 55) {
+      const originX = confettiCanvas.width * (0.3 + Math.random() * 0.4);
+      const originY = confettiCanvas.height * 0.35;
+
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2.5 + Math.random() * 6.5;
+        confettiParticles.push({
+          x: originX + (Math.random() - 0.5) * 60,
+          y: originY + (Math.random() - 0.5) * 30,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.2,
+          size: 6 + Math.random() * 7,
+          color: PASTEL_COLORS[Math.floor(Math.random() * PASTEL_COLORS.length)],
+          shape: SHAPES[Math.floor(Math.random() * SHAPES.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.18,
+          gravity: 0.14 + Math.random() * 0.06,
+          alpha: 1,
+          decay: 0.008 + Math.random() * 0.008
+        });
+      }
+
+      if (!confettiAnimId) {
+        animateConfetti();
+      }
+    }
+
+    function drawHeart(ctx, size) {
+      const s = size * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(0, s * 0.4);
+      ctx.bezierCurveTo(-s, -s * 0.5, -s * 0.4, -s * 1.2, 0, -s * 0.55);
+      ctx.bezierCurveTo(s * 0.4, -s * 1.2, s, -s * 0.5, 0, s * 0.4);
+      ctx.fill();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.rotation += p.vRot;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0 || p.y > confettiCanvas.height + 30) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.alpha);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rotation);
+        cCtx.fillStyle = p.color;
+
+        if (p.shape === "rect") {
+          cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        } else if (p.shape === "circle") {
+          cCtx.beginPath();
+          cCtx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+          cCtx.fill();
+        } else {
+          drawHeart(cCtx, p.size);
+        }
+        cCtx.restore();
+      }
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    // ==========================================
+    // BREATHING BUBBLE GUIDE (4-4-4)
+    // ==========================================
+    let breathTimerId = null;
+    let breathActive = false;
+    let breathSecLeft = 4;
+    let breathStageIdx = 0;
+
+    const BREATH_STAGES = [
+      { label: "Breathe In", scale: "scale-125", bg: "bg-teal-200 border-teal-400" },
+      { label: "Hold Gently", scale: "scale-125", bg: "bg-amber-100 border-amber-300" },
+      { label: "Breathe Out", scale: "scale-95", bg: "bg-rose-100 border-rose-300" }
+    ];
+
+    function applyBreathVisual() {
+      const circle = document.getElementById("breath-circle");
+      const phaseEl = document.getElementById("breath-phase");
+      const secEl = document.getElementById("breath-sec");
+
+      if (!breathActive) {
+        circle.className = "breath-bubble w-28 h-28 rounded-full bg-teal-100 border-4 border-teal-300 flex flex-col items-center justify-center shadow-inner mb-4";
+        phaseEl.textContent = "Ready";
+        secEl.textContent = "4s cycle";
+        return;
+      }
+
+      const st = BREATH_STAGES[breathStageIdx];
+      circle.className = `breath-bubble w-28 h-28 rounded-full ${st.bg} ${st.scale} border-4 flex flex-col items-center justify-center shadow-inner mb-4`;
+      phaseEl.textContent = st.label;
+      secEl.textContent = `${breathSecLeft}s`;
+    }
+
+    function stopBreathingGuide() {
+      breathActive = false;
+      if (breathTimerId !== null) {
+        clearInterval(breathTimerId);
+        breathTimerId = null;
+      }
+      breathStageIdx = 0;
+      breathSecLeft = 4;
+      document.getElementById("breath-toggle-btn").textContent = "Start Breathing Bubble";
+      applyBreathVisual();
+    }
+
+    function toggleBreathingGuide() {
+      if (breathActive) {
+        stopBreathingGuide();
+        return;
+      }
+      breathActive = true;
+      breathStageIdx = 0;
+      breathSecLeft = 4;
+      document.getElementById("breath-toggle-btn").textContent = "Pause Bubble";
+      playGentleChime([523.25, 659.25]);
+      applyBreathVisual();
+
+      breathTimerId = setInterval(() => {
+        breathSecLeft--;
+        if (breathSecLeft <= 0) {
+          breathStageIdx = (breathStageIdx + 1) % BREATH_STAGES.length;
+          breathSecLeft = 4;
+          playGentleChime([BREATH_STAGES[breathStageIdx].label === "Breathe Out" ? 440.0 : 587.33]);
+        }
+        applyBreathVisual();
+      }, 1000);
+    }
+
+    // ==========================================
+    // INTERACTIONS
+    // ==========================================
+    let squishIdx = 0;
+    let stampIdx = 0;
+    let noteIdx = 0;
+    let complimentIdx = 0;
+    let couponIdx = 0;
+    let totIdx = 0;
+
+    function squishHamster() {
+      const emoji = document.getElementById("hamster-emoji");
+      const quote = document.getElementById("hamster-quote");
+      emoji.textContent = "🐹🥰";
+      quote.textContent = `"${CONFIG.squishLines[squishIdx % CONFIG.squishLines.length]}"`;
+      squishIdx++;
+      unlockSticker("🐹");
+      spawnFloatingBurst(["🐹", "💕", "✨"], 5);
+      setTimeout(() => {
+        emoji.textContent = "🐹💕";
+      }, 500);
+    }
+
+    function sendHug() {
+      hugs++;
+      syncCountersUI();
+      saveProgress();
+      document.getElementById("hamster-emoji").textContent = "🤗🐹";
+      document.getElementById("hamster-quote").textContent = `"Big warm hug delivered! *SQUEEEZE* 🤍"`;
+      unlockSticker("🤗");
+      triggerHamsterBlush();
+      spawnFloatingBurst(["🤗", "💖", "🤍"], 7);
+      playGentleChime([523.25, 659.25, 783.99]);
+      triggerConfetti(65);
+      setTimeout(() => {
+        document.getElementById("hamster-emoji").textContent = "🐹💕";
+      }, 600);
+    }
+
+    function sendTreat() {
+      treats++;
+      syncCountersUI();
+      saveProgress();
+      document.getElementById("hamster-emoji").textContent = "🍪🐹";
+      document.getElementById("hamster-quote").textContent = `"Nom nom nom! Thank you for the cookie! 🍪✨"`;
+      unlockSticker("🍪");
+      triggerHamsterBlush();
+      spawnFloatingBurst(["🍪", "🍓", "✨"], 6);
+      playGentleChime([587.33, 783.99]);
+      setTimeout(() => {
+        document.getElementById("hamster-emoji").textContent = "🐹💕";
+      }, 600);
+    }
+
+    function playWithDrawerItem(key) {
+      const act = CONFIG.drawerActions[key];
+      if (!act) return;
+      document.getElementById("hamster-emoji").textContent = act.emoji;
+      document.getElementById("hamster-quote").textContent = act.quote;
+      spawnFloatingBurst(act.burst, 5);
+      playGentleChime(act.notes);
+      setTimeout(() => {
+        document.getElementById("hamster-emoji").textContent = "🐹💕";
+      }, 600);
+    }
+
+    function stampPocketBadge() {
+      const stamp = CONFIG.stamps[stampIdx % CONFIG.stamps.length];
+      stampIdx++;
+      const el = document.getElementById("pocket-stamp");
+      document.getElementById("stamp-icon").textContent = stamp.icon;
+      document.getElementById("stamp-text").textContent = stamp.text;
+      el.classList.remove("hidden", "stamp-pop");
+      void el.offsetWidth;
+      el.classList.add("stamp-pop");
+      unlockSticker("⭐");
+      spawnFloatingBurst(["⭐", "✨", "💖"], 5);
+      playGentleChime([783.99, 1046.5]);
+    }
+
+    function getAllNotes() {
+      const combined = CONFIG.notes.map((n) => ({ tag: n.tag, text: n.text }));
+      customNotes.forEach((txt, idx) => {
+        combined.push({ tag: `Custom Note #${idx + 1}`, text: txt });
+      });
+      return combined;
+    }
+
+    function popNote() {
+      const pool = getAllNotes();
+      noteIdx = (noteIdx + 1) % pool.length;
+      const item = pool[noteIdx];
+      document.getElementById("jar-badge").textContent = item.tag;
+      document.getElementById("jar-note").textContent = item.text;
+      unlockSticker("🍓");
+    }
+
+    function addCustomJarNote() {
+      const input = document.getElementById("custom-note-input");
+      const statusEl = document.getElementById("custom-note-status");
+      const cleaned = input.value.trim();
+
+      if (!cleaned) {
+        statusEl.textContent = "Type a cute note first before saving!";
+        return;
+      }
+
+      customNotes.push(cleaned);
+      saveProgress();
+      input.value = "";
+      noteIdx = getAllNotes().length - 1;
+      const latest = getAllNotes()[noteIdx];
+      document.getElementById("jar-badge").textContent = latest.tag;
+      document.getElementById("jar-note").textContent = latest.text;
+      statusEl.textContent = `Saved! (${customNotes.length} custom note${customNotes.length === 1 ? "" : "s"} in jar)`;
+      unlockSticker("🍓");
+      playGentleChime([659.25, 880.0]);
+    }
+
+    function spinCompliment() {
+      complimentIdx = (complimentIdx + 1) % CONFIG.compliments.length;
+      document.getElementById("compliment-display").textContent = CONFIG.compliments[complimentIdx];
+      playGentleChime([587.33, 880.0]);
+    }
+
+    function pickDayWeather(moodKey) {
+      const reply = CONFIG.weatherReplies[moodKey];
+      if (!reply) return;
+      document.getElementById("weather-reply").textContent = reply;
+      playGentleChime([587.33, 783.99]);
+    }
+
+    function renderCoupon() {
+      const item = CONFIG.coupons[couponIdx];
+      const claimed = claimedCoupons.has(item.id);
+      document.getElementById("coupon-counter").textContent = `Coupon ${couponIdx + 1} of ${CONFIG.coupons.length}`;
+      document.getElementById("coupon-icon").textContent = item.icon;
+      document.getElementById("coupon-title").textContent = item.title;
+      document.getElementById("coupon-desc").textContent = item.desc;
+
+      const btn = document.getElementById("coupon-claim-btn");
+      if (claimed) {
+        btn.textContent = "✓ Claimed (Tap to Unclaim)";
+        btn.className = "squish px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-xs transition";
+      } else {
+        btn.textContent = "Claim Coupon 💖";
+        btn.className = "squish px-4 py-1.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold shadow-xs transition";
+      }
+    }
+
+    function toggleClaimCurrentCoupon() {
+      const item = CONFIG.coupons[couponIdx];
+      if (claimedCoupons.has(item.id)) {
+        claimedCoupons.delete(item.id);
+      } else {
+        claimedCoupons.add(item.id);
+        playGentleChime([659.25, 880.0, 1046.5]);
+        triggerConfetti(35);
+      }
+      saveProgress();
+      renderCoupon();
+    }
+
+    function nextCoupon() {
+      couponIdx = (couponIdx + 1) % CONFIG.coupons.length;
+      renderCoupon();
+    }
+
+    function renderThisOrThat() {
+      const round = CONFIG.thisOrThat[totIdx];
+      document.getElementById("tot-progress").textContent = `Round ${totIdx + 1} of ${CONFIG.thisOrThat.length}`;
+      document.getElementById("tot-prompt").textContent = round.prompt;
+      document.getElementById("tot-a-emoji").textContent = round.a.emoji;
+      document.getElementById("tot-a-label").textContent = round.a.label;
+      document.getElementById("tot-b-emoji").textContent = round.b.emoji;
+      document.getElementById("tot-b-label").textContent = round.b.label;
+      document.getElementById("tot-feedback").textContent = "Tap either side to make your pick!";
+
+      document.getElementById("tot-a").classList.remove("ring-4", "ring-rose-300");
+      document.getElementById("tot-b").classList.remove("ring-4", "ring-sky-300");
+    }
+
+    function pickThisOrThat(choice) {
+      const round = CONFIG.thisOrThat[totIdx];
+      const btnA = document.getElementById("tot-a");
+      const btnB = document.getElementById("tot-b");
+      btnA.classList.remove("ring-4", "ring-rose-300");
+      btnB.classList.remove("ring-4", "ring-sky-300");
+
+      if (choice === "A") {
+        btnA.classList.add("ring-4", "ring-rose-300");
+        document.getElementById("tot-feedback").textContent = `${round.a.emoji} ${round.a.label} — ${round.a.reply}`;
+        playGentleChime([587.33, 880.0]);
+      } else {
+        btnB.classList.add("ring-4", "ring-sky-300");
+        document.getElementById("tot-feedback").textContent = `${round.b.emoji} ${round.b.label} — ${round.b.reply}`;
+        playGentleChime([659.25, 987.77]);
+      }
+      unlockSticker("🌈");
+      triggerConfetti(45);
+    }
+
+    function nextThisOrThat() {
+      totIdx = (totIdx + 1) % CONFIG.thisOrThat.length;
+      renderThisOrThat();
+    }
+
+    loadProgress();
+    syncCountersUI();
+    initCookieGameGrid();
+    initBerryGameGrid();
+    initBubbleGameGrid();
+    resetMatchGame();
+    renderSeedLaneSelectionUI();
+    updateSeedMarkerUI();
+    renderCatchArena();
+    renderCloudArena();
+    renderDashArena();
+    renderCloverArena();
+    renderStickerTray(false);
+    renderCoupon();
+    renderThisOrThat();
+    if (musicEnabled) {
+      document.addEventListener("pointerdown", function startOnce() {
+        if (musicEnabled && !bgmIntervalId) {
+          startBackgroundMusicLoop();
+        }
+        document.removeEventListener("pointerdown", startOnce);
+      }, { once: true });
+    }
+  </script>
+</body>
+</html>
